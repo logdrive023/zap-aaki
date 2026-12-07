@@ -113,6 +113,14 @@ input:focus,select:focus{outline:none;border-color:var(--tinta)}
 .mic.gravando{background:var(--rosa);color:#fff}
 .mic.gravando i{background:#fff;animation:pisca 1s infinite}
 @keyframes pisca{50%{opacity:.2}}
+.carrega{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;background:var(--tinta);color:#fff;border-radius:14px;font-weight:700;font-size:.95rem}
+.giro{flex:none;width:22px;height:22px;border-radius:50%;border:3px solid #ffffff44;border-top-color:var(--zap);animation:giro .8s linear infinite}
+@keyframes giro{to{transform:rotate(360deg)}}
+.selo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:10px;background:#111318e6;color:#fff;padding:12px 18px;border-radius:999px;font-weight:800;font-size:.95rem;white-space:nowrap;box-shadow:0 8px 24px #0004}
+.nivel{display:block;width:100%;height:8px;border-radius:999px;background:#ffffff55;overflow:hidden;margin-top:8px}
+.nivel i{display:block;height:100%;width:0;background:#fff;transition:width .08s}
+.mic{flex-direction:column}
+.mic .linha{display:flex;align-items:center;gap:10px}
 .somok{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;background:#EEF9D8;border-radius:12px;font-weight:700;font-size:.92rem}
 .somok span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mini{height:36px;padding:0 12px;border-radius:999px;background:#fff;border:1.5px solid var(--tinta);font-weight:700;font-size:.85rem;flex:none}
@@ -186,6 +194,7 @@ input:focus,select:focus{outline:none;border-color:var(--tinta)}
   <div class="palco">
     <canvas id="previa" width="512" height="512"></canvas>
     <button class="ouvir" id="bOuvir">🔇 Ouvir</button>
+    <div class="selo" id="seloSom" hidden><span class="giro"></span><span id="lSelo">Preparando o som…</span></div>
   </div>
   <p class="dica">Arraste para enquadrar</p>
   <div class="controles">
@@ -199,7 +208,7 @@ input:focus,select:focus{outline:none;border-color:var(--tinta)}
         <button class="chip" data-v="nenhum">Sem som</button>
       </div>
       <div class="painel" id="pGravar" hidden>
-        <button class="mic" id="bMic"><i></i><span id="lMic">Toque para gravar</span></button>
+        <button class="mic" id="bMic"><span class="linha"><i></i><span id="lMic">Toque para gravar</span></span><b class="nivel" id="nivelMic" hidden><i id="nivelBarra"></i></b></button>
       </div>
       <div class="painel" id="pArquivo" hidden>
         <button class="btn sec" id="bEscolheSom" style="width:100%">Escolher MP3 ou áudio</button>
@@ -207,6 +216,7 @@ input:focus,select:focus{outline:none;border-color:var(--tinta)}
       <div class="painel" id="pLink" hidden>
         <div class="duas"><input type="url" id="iLink" placeholder="Cole o link do MP3 ou vídeo" inputmode="url" autocomplete="off"><button class="mini" id="bLink">Usar</button></div>
       </div>
+      <div class="carrega" id="carregaSom" hidden role="status" aria-live="polite"><span class="giro"></span><span id="lCarrega">Preparando o som…</span></div>
       <div class="somok" id="somOk" hidden><span id="lSomOk"></span><button class="mini" id="bTiraSom">Trocar</button></div>
       <div id="pTrechoSom" hidden style="margin-top:12px">
         <div class="rot" style="margin-bottom:0">Começo do som <small id="lTrechoSom">0:00</small></div>
@@ -624,8 +634,23 @@ document.querySelectorAll("[data-grupo]").forEach(g => g.addEventListener("click
 }));
 const escolheSom = v => escolheChip("som", v);
 
+let carregandoSom = false;
+/* mostra (texto) ou esconde (null) o aviso de que o som está sendo preparado */
+function carregando(texto) {
+  carregandoSom = !!texto;
+  $("#carregaSom").hidden = !texto; $("#seloSom").hidden = !texto;
+  if (texto) { $("#lCarrega").textContent = texto; $("#lSelo").textContent = texto; }
+  $("#bGerar").disabled = !!texto;
+  mostraPainelSom();
+}
+
 function mostraPainelSom() {
   const extra = ["gravar", "arquivo", "link"].includes(st.som);
+  if (carregandoSom) {
+    ["#pGravar", "#pArquivo", "#pLink", "#somOk", "#pTrechoSom"].forEach(id => $(id).hidden = true);
+    $("#lSom").textContent = "carregando…";
+    return;
+  }
   $("#pGravar").hidden = st.som !== "gravar" || (somPronto && !gravadorMic);
   $("#pArquivo").hidden = st.som !== "arquivo" || somPronto;
   $("#pLink").hidden = st.som !== "link" || somPronto;
@@ -637,55 +662,75 @@ function mostraPainelSom() {
 }
 
 /* --- som: arquivo / link / microfone --- */
-async function usarSom(blob, nome) {
+async function usarSom(blob, nome, texto = "Preparando o som…") {
+  carregando(texto);
+  try { await usarSomAgora(blob, nome); } finally { carregando(null); }
+  if (somPronto) aviso("Som pronto! Toque em Ouvir para conferir.");
+}
+async function usarSomAgora(blob, nome) {
   if (urlSom) URL.revokeObjectURL(urlSom);
   urlSom = URL.createObjectURL(blob);
   audioEl.src = urlSom;
   try {
     await new Promise((ok, erro) => { audioEl.onloadedmetadata = ok; audioEl.onerror = () => erro(new Error("audio")); });
     await duracaoDe(audioEl);
-  } catch (e) { somPronto = false; aviso("Esse arquivo não tem som que eu consiga tocar."); mostraPainelSom(); return; }
+  } catch (e) { somPronto = false; aviso("Esse arquivo não tem som que eu consiga tocar."); return; }
   somPronto = true; nomeSom = `${nome} · ${mmss(audioEl.duration)}`;
   st.somInicio = 0; const r = $("#rSomInicio"); r.max = Math.max(0, audioEl.duration - st.dur).toFixed(1); r.value = 0;
   $("#lTrechoSom").textContent = "0:00";
-  mostraPainelSom();
-  aviso("Som pronto! Toque em Ouvir para conferir.");
 }
 $("#bTiraSom").onclick = () => { somPronto = false; audioEl.pause(); mostraPainelSom(); };
 $("#bEscolheSom").onclick = () => $("#fSom").click();
-$("#fSom").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) usarSom(f, f.name.replace(/\.[^.]+$/, "")); };
+$("#fSom").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) usarSom(f, f.name.replace(/\.[^.]+$/, ""), "Carregando o som…"); };
 $("#rSomInicio").oninput = e => { st.somInicio = Number(e.target.value); $("#lTrechoSom").textContent = mmss(st.somInicio); reiniciaClipe(); };
 
 $("#bLink").onclick = async () => {
   let url = $("#iLink").value.trim(); if (!url) return;
   if (!/^https?:\/\//i.test(url)) url = "https://" + url;
-  $("#bLink").textContent = "…";
+  carregando("Baixando o som do link…");
   try {
     const r = await fetch(nativo ? "/baixar?url=" + encodeURIComponent(url) : url);
     if (!r.ok) throw new Error("http");
     const b = await r.blob();
     if (!/^(audio|video)\//.test(b.type) && b.type !== "application/octet-stream") throw new Error("tipo");
+    carregando(null);
     await usarSom(b, decodeURIComponent(url.split("/").pop().split("?")[0]).replace(/\.[^.]+$/, "") || "Som do link");
   } catch (e) {
+    carregando(null);
     aviso("Esse link não é de um arquivo de som. Use um link direto de MP3 ou vídeo (Instagram, TikTok e YouTube não dão).", 5200);
   }
-  $("#bLink").textContent = "Usar";
 };
 
 let gravadorMic = null, relogioMic = null;
 $("#bMic").onclick = async () => {
   if (gravadorMic) { gravadorMic.stop(); return; }
   let fluxo;
+  $("#lMic").textContent = "Abrindo o microfone…";
   try { fluxo = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
-  catch (e) { aviso("Libere o microfone para gravar sua voz."); return; }
+  catch (e) { $("#lMic").textContent = "Toque para gravar"; aviso("Libere o microfone para gravar sua voz."); return; }
+  // medidor de volume: mostra que o microfone está ouvindo
+  let medidor = null;
+  try {
+    const mac = new (window.AudioContext || window.webkitAudioContext)();
+    const an = mac.createAnalyser(); an.fftSize = 512; mac.createMediaStreamSource(fluxo).connect(an);
+    const dados = new Uint8Array(an.fftSize);
+    medidor = { mac, timer: setInterval(() => {
+      an.getByteTimeDomainData(dados); let pico = 0;
+      for (const v of dados) pico = Math.max(pico, Math.abs(v - 128));
+      $("#nivelBarra").style.width = Math.min(100, pico / 90 * 100) + "%";
+    }, 60) };
+    $("#nivelMic").hidden = false;
+  } catch (e) {}
   pausaTudo();
   const tipo = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm"].find(t => MediaRecorder.isTypeSupported(t)) || "";
   const rec = new MediaRecorder(fluxo, tipo ? { mimeType: tipo } : {});
   const partes = []; rec.ondataavailable = e => e.data.size && partes.push(e.data);
   rec.onstop = async () => {
     fluxo.getTracks().forEach(t => t.stop()); clearInterval(relogioMic); gravadorMic = null;
+    if (medidor) { clearInterval(medidor.timer); medidor.mac.close(); }
+    $("#nivelMic").hidden = true; $("#nivelBarra").style.width = "0";
     $("#bMic").classList.remove("gravando"); $("#lMic").textContent = "Toque para gravar";
-    await usarSom(new Blob(partes, { type: rec.mimeType || "audio/webm" }), "Sua voz");
+    await usarSom(new Blob(partes, { type: rec.mimeType || "audio/webm" }), "Sua voz", "Preparando sua voz…");
   };
   rec.start(); gravadorMic = rec;
   const t0 = Date.now(), lim = Math.max(st.dur, 10);

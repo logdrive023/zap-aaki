@@ -1,4 +1,4 @@
-# Monta o APK direto com as ferramentas do Android SDK (aapt2 + javac + d8 + apksigner),
+﻿# Monta o APK direto com as ferramentas do Android SDK (aapt2 + javac + d8 + apksigner),
 # sem Gradle. Uso:  powershell -File android\build-apk.ps1
 # Resultado: site\zapaaki.apk (o link de download da landing aponta para ele).
 $ErrorActionPreference = "Stop"
@@ -25,7 +25,7 @@ $main = "$and\app\src\main"
   Set-Content "$out\AndroidManifest.xml" -Encoding UTF8
 & "$bt\aapt2.exe" compile --dir "$main\res" -o "$out\res\res.zip"; if ($LASTEXITCODE) { throw "aapt2 compile" }
 & "$bt\aapt2.exe" link -o "$out\base.apk" -I $jar --manifest "$out\AndroidManifest.xml" `
-  --min-sdk-version 26 --target-sdk-version 36 --version-code 2 --version-name 1.1.0 `
+  --min-sdk-version 26 --target-sdk-version 36 --version-code 3 --version-name 1.1.1 `
   --java "$out\gen" "$out\res\res.zip"
 if ($LASTEXITCODE) { throw "aapt2 link" }
 
