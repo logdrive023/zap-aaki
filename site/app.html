@@ -3,109 +3,125 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Zap.aaki — criar figurinha com som</title>
+<title>Zap.aaki — figurinha com som</title>
 <meta name="theme-color" content="#111318">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
 :root{--tinta:#111318;--papel:#F6F6F1;--linha:#E4E4DA;--suave:#646872;--zap:#C6F432;--rosa:#FF5FA2;--verde:#1FAF55;--raio:20px;
-  --f:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  --f:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --xadrez:repeating-conic-gradient(#e9e9e2 0 25%,#fff 0 50%) 0 0/18px 18px}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{font-family:var(--f);background:var(--papel);color:var(--tinta);-webkit-font-smoothing:antialiased;overscroll-behavior:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+[hidden]{display:none!important}
 .tela{display:none;min-height:100%;flex-direction:column;max-width:520px;margin:0 auto}
 .tela.ativa{display:flex}
 
-/* barra de cima */
 .barra{display:flex;align-items:center;gap:12px;padding:14px 16px;padding-top:max(14px,env(safe-area-inset-top));position:sticky;top:0;background:var(--papel);z-index:5}
-.barra h1{font-size:1.25rem;font-weight:800;letter-spacing:-.02em;flex:1}
+.barra h1{font-size:1.25rem;font-weight:800;letter-spacing:-.02em;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .barra h1 b{color:var(--suave);font-weight:700}
 .logo{width:34px;height:34px}
-.voltar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid var(--linha)}
-.voltar svg{width:22px;height:22px}
+.redondo{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid var(--linha)}
+.redondo svg{width:22px;height:22px}
 
-/* início */
 .conteudo{flex:1;padding:4px 16px 120px}
-.chamada{background:var(--tinta);color:#fff;border-radius:var(--raio);padding:20px;display:flex;gap:16px;align-items:center;margin-bottom:22px;position:relative;overflow:hidden}
+.chamada{background:var(--tinta);color:#fff;border-radius:var(--raio);padding:20px;display:flex;gap:16px;align-items:center;margin-bottom:22px}
 .chamada h2{font-size:1.3rem;line-height:1.15;letter-spacing:-.01em}
 .chamada h2 span{color:var(--zap)}
 .chamada p{color:#B9BCC4;font-size:.9rem;margin-top:6px}
-.chamada .bola{flex:none;width:74px;height:74px;border-radius:50%;border:5px solid #fff;background:conic-gradient(var(--rosa),#FFB347,var(--zap),#7FD6FF,var(--rosa));display:grid;place-items:center;font-size:34px}
-.secao{font-size:.82rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--suave);margin:4px 2px 12px}
-.grade{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.item{aspect-ratio:1;border-radius:18px;background:#fff;border:1px solid var(--linha);position:relative;overflow:hidden;padding:6px}
-.item img{width:100%;height:100%;object-fit:contain;border-radius:12px}
-.item .tocar{position:absolute;right:8px;bottom:8px;width:26px;height:26px;border-radius:50%;background:var(--zap);border:2px solid var(--tinta);display:grid;place-items:center}
-.item .tocar svg{width:12px;height:12px}
-.vazio{text-align:center;padding:40px 20px;color:var(--suave);border:2px dashed var(--linha);border-radius:var(--raio)}
-.vazio div{font-size:48px;margin-bottom:8px}
-.vazio strong{display:block;color:var(--tinta);font-size:1.1rem;margin-bottom:4px}
+.chamada .bola{flex:none;width:74px;height:74px;border-radius:22px;border:5px solid #fff;background:conic-gradient(var(--rosa),#FFB347,var(--zap),#7FD6FF,var(--rosa));display:grid;place-items:center;font-size:34px;position:relative}
+.chamada .bola::after{content:"🔊";position:absolute;right:-10px;top:-10px;font-size:16px;background:var(--zap);border:2px solid var(--tinta);border-radius:50%;width:30px;height:30px;display:grid;place-items:center}
+.secao{font-size:.82rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--suave);margin:4px 2px 12px;display:flex;justify-content:space-between;align-items:center}
+.secao button{font-size:.85rem;text-transform:none;letter-spacing:0;color:var(--tinta);background:#fff;border:1.5px solid var(--tinta);border-radius:999px;padding:6px 12px}
+
+/* coleções */
+.col{width:100%;display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--linha);border-radius:18px;padding:12px;margin-bottom:10px;text-align:left}
+.miniaturas{flex:none;width:76px;height:76px;border-radius:14px;background:var(--xadrez);display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:4px;overflow:hidden}
+.miniaturas img,.miniaturas i{width:100%;height:100%;object-fit:contain;border-radius:6px}
+.miniaturas i{background:#0000000a}
+.col .info{flex:1;min-width:0}
+.col b{display:block;font-size:1.05rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.col small{color:var(--suave);font-size:.84rem}
+.col small.ok{color:var(--verde);font-weight:700}
+.col .seta{font-size:1.6rem;color:var(--suave)}
+
+/* tela da coleção */
+.meta{background:#fff;border:1px solid var(--linha);border-radius:18px;padding:14px;margin-bottom:16px}
+.meta p{font-size:.9rem;color:var(--suave);margin-top:8px}
+.meta p b{color:var(--tinta)}
+.trilho{height:10px;border-radius:999px;background:var(--linha);overflow:hidden}
+.trilho i{display:block;height:100%;background:var(--verde);transition:width .3s}
+.grade{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.item{aspect-ratio:1;border-radius:16px;background:var(--xadrez);border:1px solid var(--linha);position:relative;overflow:hidden;padding:6px}
+.item img{width:100%;height:100%;object-fit:contain}
+.item .som{position:absolute;right:6px;top:6px;width:24px;height:24px;border-radius:50%;background:var(--tinta);color:#fff;font-size:12px;display:grid;place-items:center}
+.mais{background:#fff;border:2px dashed var(--tinta);display:grid;place-items:center;font-weight:800;font-size:.9rem;text-align:center;gap:2px;align-content:center}
+.mais span{font-size:2rem;line-height:1}
 
 /* botões */
 .rodape{position:fixed;left:0;right:0;bottom:0;padding:12px 16px;padding-bottom:max(14px,env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--papel) 30%);z-index:6}
 .rodape .dentro{max-width:488px;margin:0 auto;display:flex;gap:10px}
-.btn{flex:1;min-height:56px;border-radius:999px;font-weight:800;font-size:1.05rem;display:flex;align-items:center;justify-content:center;gap:10px;border:2px solid var(--tinta);transition:transform .12s}
+.btn{flex:1;min-height:56px;border-radius:999px;font-weight:800;font-size:1.05rem;display:flex;align-items:center;justify-content:center;gap:10px;border:2px solid var(--tinta);transition:transform .12s;padding:0 16px;text-align:center}
 .btn:active{transform:scale(.97)}
-.btn svg{width:22px;height:22px}
+.btn svg{width:22px;height:22px;flex:none}
 .pri{background:var(--zap);box-shadow:0 4px 0 var(--tinta)}
 .whats{background:var(--verde);color:#fff;border-color:var(--verde)}
 .sec{background:#fff}
-.btn[disabled]{opacity:.5}
+.btn[disabled]{opacity:.45;box-shadow:none}
 
-/* folha de escolha */
+/* folhas */
 .veu{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;z-index:20}
 .veu.aberto{display:flex}
-.folha{background:#fff;width:100%;max-width:520px;margin:0 auto;border-radius:24px 24px 0 0;padding:10px 16px 24px;padding-bottom:max(24px,env(safe-area-inset-bottom))}
+.folha{background:#fff;width:100%;max-width:520px;margin:0 auto;border-radius:24px 24px 0 0;padding:10px 16px 24px;padding-bottom:max(24px,env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
 .folha .puxador{width:40px;height:5px;border-radius:3px;background:var(--linha);margin:4px auto 14px}
-.folha h3{font-size:1.15rem;margin-bottom:12px}
+.folha h3{font-size:1.2rem;margin-bottom:12px}
+.folha .acoes{display:flex;flex-direction:column;gap:10px;margin-top:14px}
 .opcao{width:100%;display:flex;align-items:center;gap:14px;padding:14px;border-radius:16px;border:1px solid var(--linha);margin-bottom:10px;text-align:left}
-.opcao span{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:var(--papel)}
+.opcao span{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:var(--papel);flex:none}
 .opcao b{display:block}.opcao small{color:var(--suave)}
+.vitrine{border-radius:18px;background:var(--xadrez);display:grid;place-items:center;padding:14px}
+.vitrine img{width:min(62vw,240px);aspect-ratio:1;object-fit:contain}
+.passos{list-style:none;counter-reset:p;display:flex;flex-direction:column;gap:10px;margin:4px 0}
+.passos li{counter-increment:p;display:flex;gap:12px;align-items:flex-start;font-size:.98rem}
+.passos li::before{content:counter(p);flex:none;width:30px;height:30px;border-radius:50%;background:var(--zap);border:1.5px solid var(--tinta);display:grid;place-items:center;font-weight:800}
+.nota{font-size:.85rem;color:var(--suave);background:var(--papel);border-radius:12px;padding:10px 12px;margin-top:10px}
+.apagar{color:#C2343A;font-weight:700;padding:10px;margin:0 auto}
 
 /* editor */
-.palco{margin:0 16px;border-radius:var(--raio);padding:14px;background:
-  repeating-conic-gradient(#e9e9e2 0 25%,#fff 0 50%) 0 0/22px 22px;border:1px solid var(--linha);position:relative}
+.palco{margin:0 16px;border-radius:var(--raio);padding:14px;background:var(--xadrez);border:1px solid var(--linha);position:relative}
 #previa{width:100%;aspect-ratio:1;display:block;touch-action:none;cursor:grab}
 .ouvir{position:absolute;right:24px;top:24px;height:38px;padding:0 14px;border-radius:999px;background:var(--tinta);color:#fff;font-weight:700;font-size:.85rem;display:flex;align-items:center;gap:6px}
 .dica{text-align:center;color:var(--suave);font-size:.82rem;margin:8px 0 2px}
 .controles{padding:10px 16px 130px;display:flex;flex-direction:column;gap:12px}
 .bloco{background:#fff;border:1px solid var(--linha);border-radius:18px;padding:14px}
-.bloco > label,.bloco .rot{display:flex;justify-content:space-between;font-weight:800;font-size:.92rem;margin-bottom:10px}
-.bloco .rot small{font-weight:600;color:var(--suave)}
+.bloco > label,.bloco .rot{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:.92rem;margin-bottom:10px;gap:8px}
+.bloco .rot small,.bloco label small{font-weight:600;color:var(--suave)}
+.bloco.destaque{border:2px solid var(--tinta)}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
-.chip{min-height:42px;padding:0 16px;border-radius:999px;border:1.5px solid var(--linha);font-weight:700;font-size:.92rem;background:#fff}
+.chip{min-height:42px;padding:0 14px;border-radius:999px;border:1.5px solid var(--linha);font-weight:700;font-size:.92rem;background:#fff}
 .chip.sel{border-color:var(--tinta);background:var(--zap)}
 input[type=range]{width:100%;accent-color:var(--tinta);height:32px}
-input[type=text]{width:100%;min-height:48px;border-radius:14px;border:1.5px solid var(--linha);padding:0 14px;font:inherit;font-size:1rem;font-weight:700;text-transform:uppercase}
-input[type=text]:focus{outline:none;border-color:var(--tinta)}
-.cores{display:flex;gap:10px}
-.cor{width:42px;height:42px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--linha)}
-.cor.sel{box-shadow:0 0 0 3px var(--tinta)}
-.chave{display:flex;align-items:center;justify-content:space-between;font-weight:800}
-.chave small{display:block;font-weight:500;color:var(--suave);font-size:.82rem}
-.alterna{width:56px;height:32px;border-radius:999px;background:var(--linha);position:relative;transition:background .2s;flex:none}
-.alterna::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:transform .2s}
-.alterna.on{background:var(--tinta)}.alterna.on::after{transform:translateX(24px);background:var(--zap)}
-.duas{display:flex;gap:6px;align-items:center}
+input[type=text],input[type=url],select{width:100%;min-height:48px;border-radius:14px;border:1.5px solid var(--linha);padding:0 14px;font:inherit;font-size:1rem;font-weight:700;background:#fff;color:inherit}
+#iTexto{text-transform:uppercase}
+input:focus,select:focus{outline:none;border-color:var(--tinta)}
+.duas{display:flex;gap:8px;align-items:center}
 .duas input{flex:1}
+.painel{margin-top:12px}
+.mic{width:100%;min-height:64px;border-radius:18px;background:#FFE8F1;border:2px solid var(--rosa);font-weight:800;font-size:1.05rem;display:flex;align-items:center;justify-content:center;gap:10px}
+.mic i{width:16px;height:16px;border-radius:50%;background:var(--rosa)}
+.mic.gravando{background:var(--rosa);color:#fff}
+.mic.gravando i{background:#fff;animation:pisca 1s infinite}
+@keyframes pisca{50%{opacity:.2}}
+.somok{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;background:#EEF9D8;border-radius:12px;font-weight:700;font-size:.92rem}
+.somok span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini{height:36px;padding:0 12px;border-radius:999px;background:#fff;border:1.5px solid var(--tinta);font-weight:700;font-size:.85rem;flex:none}
 
-/* gravando */
 .gravando{position:fixed;inset:0;background:#111318ee;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:30;text-align:center;padding:24px}
 .gravando.aberto{display:flex}
-.gravando canvas{width:min(70vw,280px);aspect-ratio:1}
+.gravando canvas{width:min(70vw,280px);aspect-ratio:1;background:var(--xadrez);border-radius:16px}
 .progresso{width:min(70vw,280px);height:10px;border-radius:999px;background:#ffffff22;overflow:hidden}
 .progresso i{display:block;height:100%;width:0;background:var(--zap);transition:width .1s linear}
-
-/* resultado */
-.resultado{flex:1;padding:6px 16px 24px;display:flex;flex-direction:column;gap:14px}
-.vitrine{border-radius:var(--raio);padding:18px;background:#0B141A;display:flex;justify-content:center}
-.vitrine video{width:min(100%,300px);aspect-ratio:1;border-radius:12px}
-.pronto{text-align:center}
-.pronto h2{font-size:1.5rem;letter-spacing:-.02em}
-.pronto p{color:var(--suave);font-size:.92rem;margin-top:4px}
-.acoes{display:flex;flex-direction:column;gap:10px}
-.linha2{display:flex;gap:10px}
-.apagar{color:#C2343A;font-weight:700;padding:10px;margin:0 auto}
 
 .aviso{position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(20px);background:var(--tinta);color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;font-size:.92rem;opacity:0;pointer-events:none;transition:.25s;z-index:40;max-width:90vw;text-align:center}
 .aviso.ver{opacity:1;transform:translateX(-50%)}
@@ -113,7 +129,7 @@ input[type=text]:focus{outline:none;border-color:var(--tinta)}
 </head>
 <body>
 
-<!-- ===== início ===== -->
+<!-- ================= início ================= -->
 <div class="tela ativa" id="tInicio">
   <header class="barra">
     <img class="logo" src="icon.svg" alt="">
@@ -122,31 +138,49 @@ input[type=text]:focus{outline:none;border-color:var(--tinta)}
   <div class="conteudo">
     <div class="chamada">
       <div>
-        <h2>Figurinha que <span>fala</span>.</h2>
-        <p>Escolhe um vídeo, corta o pedaço e manda com som no Zap.</p>
+        <h2>Figurinha <span>com som</span>.</h2>
+        <p>Vídeo ou foto + sua voz, MP3 ou link. Vira coleção no WhatsApp.</p>
       </div>
       <div class="bola">😂</div>
     </div>
-    <div class="secao">Minhas figurinhas</div>
-    <div id="grade" class="grade"></div>
-    <div id="vazio" class="vazio" hidden>
-      <div>🎬</div>
-      <strong>Nenhuma figurinha ainda</strong>
-      Toque em <b>Criar figurinha</b> e faça a primeira com som.
-    </div>
+    <div class="secao">Minhas coleções <button id="bNovaCol">+ Nova</button></div>
+    <div id="listaCol"></div>
   </div>
   <div class="rodape"><div class="dentro">
-    <button class="btn pri" id="bCriar">
+    <button class="btn pri" id="bCriarInicio">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
       Criar figurinha
     </button>
   </div></div>
 </div>
 
-<!-- ===== editor ===== -->
+<!-- ================= coleção ================= -->
+<div class="tela" id="tColecao">
+  <header class="barra">
+    <button class="redondo" data-volta aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
+    <h1 id="nomeCol">Coleção</h1>
+    <button class="redondo" id="bRenomear" aria-label="Renomear coleção"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg></button>
+    <button class="redondo" id="bApagarCol" aria-label="Apagar coleção"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+  </header>
+  <div class="conteudo">
+    <div class="meta">
+      <div class="trilho"><i id="trilho"></i></div>
+      <p id="metaTexto"></p>
+    </div>
+    <div class="grade" id="grade"></div>
+  </div>
+  <div class="rodape"><div class="dentro">
+    <button class="btn whats" id="bPacote">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18a8 8 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20Zm4.4-5.6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8.9c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3Z"/></svg>
+      <span id="bPacoteTexto">Adicionar ao WhatsApp</span>
+    </button>
+  </div></div>
+</div>
+
+<!-- ================= editor ================= -->
 <div class="tela" id="tEditor">
   <header class="barra">
-    <button class="voltar" data-volta aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
+    <button class="redondo" data-volta aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
     <h1>Nova figurinha</h1>
   </header>
   <div class="palco">
@@ -155,25 +189,49 @@ input[type=text]:focus{outline:none;border-color:var(--tinta)}
   </div>
   <p class="dica">Arraste para enquadrar</p>
   <div class="controles">
+    <div class="bloco destaque">
+      <div class="rot">🔊 Som <small id="lSom">escolha um</small></div>
+      <div class="chips" data-grupo="som">
+        <button class="chip sel" data-v="video" id="chipSomVideo">Do vídeo</button>
+        <button class="chip" data-v="gravar">🎤 Gravar</button>
+        <button class="chip" data-v="arquivo">🎵 MP3</button>
+        <button class="chip" data-v="link">🔗 Link</button>
+        <button class="chip" data-v="nenhum">Sem som</button>
+      </div>
+      <div class="painel" id="pGravar" hidden>
+        <button class="mic" id="bMic"><i></i><span id="lMic">Toque para gravar</span></button>
+      </div>
+      <div class="painel" id="pArquivo" hidden>
+        <button class="btn sec" id="bEscolheSom" style="width:100%">Escolher MP3 ou áudio</button>
+      </div>
+      <div class="painel" id="pLink" hidden>
+        <div class="duas"><input type="url" id="iLink" placeholder="Cole o link do MP3 ou vídeo" inputmode="url" autocomplete="off"><button class="mini" id="bLink">Usar</button></div>
+      </div>
+      <div class="somok" id="somOk" hidden><span id="lSomOk"></span><button class="mini" id="bTiraSom">Trocar</button></div>
+      <div id="pTrechoSom" hidden style="margin-top:12px">
+        <div class="rot" style="margin-bottom:0">Começo do som <small id="lTrechoSom">0:00</small></div>
+        <input type="range" id="rSomInicio" min="0" max="0" step="0.1" value="0" aria-label="Começo do som">
+      </div>
+    </div>
     <div class="bloco">
       <div class="rot">Formato</div>
       <div class="chips" data-grupo="forma">
-        <button class="chip sel" data-v="bolinha">⬤ Bolinha</button>
-        <button class="chip" data-v="quadrado">▢ Quadrado</button>
-        <button class="chip" data-v="inteiro">▣ Inteiro</button>
+        <button class="chip sel" data-v="quadrado">▢ Quadrado</button>
+        <button class="chip" data-v="bolinha">⬤ Bolinha</button>
+        <button class="chip" data-v="inteiro">▣ Sem borda</button>
       </div>
     </div>
     <div class="bloco">
-      <div class="rot">Trecho <small id="lTrecho">0:00 → 0:05</small></div>
-      <input type="range" id="rInicio" min="0" max="0" step="0.1" value="0" aria-label="Início do trecho">
-      <div class="chips" data-grupo="dur" style="margin-top:8px">
+      <div class="rot">Duração <small id="lTrecho">0:00 → 0:05</small></div>
+      <input type="range" id="rInicio" min="0" max="0" step="0.1" value="0" aria-label="Início do trecho do vídeo">
+      <div class="chips" data-grupo="dur" id="chipsDur" style="margin-top:8px">
         <button class="chip" data-v="3">3 s</button>
         <button class="chip sel" data-v="5">5 s</button>
-        <button class="chip" data-v="8">8 s</button>
+        <button class="chip" data-v="10" id="chip10" hidden>10 s</button>
       </div>
     </div>
     <div class="bloco">
-      <label for="iTexto">Legenda <small style="font-weight:600;color:var(--suave)">opcional</small></label>
+      <label for="iTexto">Legenda <small>opcional</small></label>
       <input type="text" id="iTexto" maxlength="40" placeholder="KKKKKK" autocomplete="off">
     </div>
     <div class="bloco">
@@ -181,18 +239,8 @@ input[type=text]:focus{outline:none;border-color:var(--tinta)}
       <div class="duas"><span>−</span><input type="range" id="rZoom" min="1" max="3" step="0.01" value="1" aria-label="Zoom"><span>+</span></div>
     </div>
     <div class="bloco">
-      <div class="rot">Fundo <small>combina com a conversa</small></div>
-      <div class="cores" data-grupo="fundo">
-        <button class="cor sel" data-v="#0B141A" style="background:#0B141A" aria-label="Escuro"></button>
-        <button class="cor" data-v="#EFE7DE" style="background:#EFE7DE" aria-label="Claro"></button>
-        <button class="cor" data-v="#C6F432" style="background:#C6F432" aria-label="Verde-limão"></button>
-        <button class="cor" data-v="#FF5FA2" style="background:#FF5FA2" aria-label="Rosa"></button>
-        <button class="cor" data-v="#FFFFFF" style="background:#FFFFFF" aria-label="Branco"></button>
-      </div>
-    </div>
-    <div class="bloco chave">
-      <div>Com som<small>Leva o áudio original do vídeo</small></div>
-      <button class="alterna on" id="bSom" role="switch" aria-checked="true" aria-label="Com som"></button>
+      <label for="sDestino">Salvar na coleção</label>
+      <select id="sDestino"></select>
     </div>
   </div>
   <div class="rodape"><div class="dentro">
@@ -200,41 +248,60 @@ input[type=text]:focus{outline:none;border-color:var(--tinta)}
   </div></div>
 </div>
 
-<!-- ===== resultado ===== -->
-<div class="tela" id="tResultado">
-  <header class="barra">
-    <button class="voltar" data-volta aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
-    <h1>Sua figurinha</h1>
-  </header>
-  <div class="resultado">
-    <div class="vitrine"><video id="vFinal" playsinline loop autoplay controls></video></div>
-    <div class="pronto"><h2>Prontinha! 🎉</h2><p>Ela vai como vídeo curto e toca com som na conversa.</p></div>
+<!-- escolher vídeo/foto -->
+<div class="veu" id="veuFonte">
+  <div class="folha">
+    <div class="puxador"></div>
+    <h3>Escolha o vídeo ou a foto</h3>
+    <button class="opcao" id="oGaleria"><span>🖼️</span><div><b>Galeria</b><small>Vídeo, foto ou GIF do celular</small></div></button>
+    <button class="opcao" id="oCamera"><span>🎥</span><div><b>Gravar vídeo agora</b><small>Abre a câmera</small></div></button>
+  </div>
+</div>
+
+<!-- detalhes da figurinha -->
+<div class="veu" id="veuFig">
+  <div class="folha">
+    <div class="puxador"></div>
+    <div class="vitrine"><img id="figGrande" alt="Figurinha"></div>
     <div class="acoes">
-      <button class="btn whats" id="bWhats">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18a8 8 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20Zm4.4-5.6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8.9c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3Z"/></svg>
-        Mandar no WhatsApp
-      </button>
-      <div class="linha2">
-        <button class="btn sec" id="bCompartilhar">Compartilhar</button>
-        <button class="btn sec" id="bSalvar">Salvar</button>
-      </div>
-      <button class="btn pri" id="bOutra">+ Fazer outra</button>
-      <button class="apagar" id="bApagar">Apagar figurinha</button>
+      <button class="btn pri" id="bPorSom">🔊 Pôr o som no WhatsApp</button>
+      <button class="btn sec" id="bMandarVideo">Mandar como vídeo com som</button>
+      <button class="apagar" id="bApagarFig">Apagar figurinha</button>
     </div>
   </div>
 </div>
 
-<!-- escolher vídeo -->
-<div class="veu" id="veu">
+<!-- passo a passo do som -->
+<div class="veu" id="veuSom">
   <div class="folha">
     <div class="puxador"></div>
-    <h3>De onde vem o vídeo?</h3>
-    <button class="opcao" id="oGaleria"><span>🖼️</span><div><b>Galeria</b><small>Vídeo salvo ou que te mandaram</small></div></button>
-    <button class="opcao" id="oCamera"><span>🎥</span><div><b>Gravar agora</b><small>Abre a câmera</small></div></button>
+    <h3>Pronto! Agora no WhatsApp:</h3>
+    <ol class="passos">
+      <li><span>Abra uma conversa, toque em <b>😊 → Figurinhas → Criar</b> e escolha o vídeo <b id="nomeVid">zapaaki</b>.</span></li>
+      <li><span>Toque no <b>🔊</b> lá em cima e depois em <b>Arquivo</b>.</span></li>
+      <li><span>Escolha o som <b id="nomeSom">zapaaki</b> e envie. Ela fica salva com som nas suas figurinhas.</span></li>
+    </ol>
+    <p class="nota" id="notaSom">Salvamos o vídeo e o som na pasta <b>Zap.aaki</b> do celular.</p>
+    <div class="acoes">
+      <button class="btn whats" id="bAbreWhats">Abrir o WhatsApp</button>
+      <button class="btn sec" data-fecha>Entendi</button>
+    </div>
   </div>
 </div>
-<input type="file" id="fGaleria" accept="video/*" hidden>
+
+<!-- nome da coleção -->
+<div class="veu" id="veuNome">
+  <div class="folha">
+    <div class="puxador"></div>
+    <h3 id="tituloNome">Nova coleção</h3>
+    <input type="text" id="iNome" maxlength="40" placeholder="Ex.: Memes da firma" autocomplete="off">
+    <div class="acoes"><button class="btn pri" id="bSalvaNome">Salvar</button></div>
+  </div>
+</div>
+
+<input type="file" id="fGaleria" accept="video/*,image/*" hidden>
 <input type="file" id="fCamera" accept="video/*" capture="user" hidden>
+<input type="file" id="fSom" accept="audio/*,video/*" hidden>
 
 <div class="gravando" id="gravando">
   <canvas id="cGrav" width="512" height="512"></canvas>
@@ -246,145 +313,412 @@ input[type=text]:focus{outline:none;border-color:var(--tinta)}
 
 <script>
 "use strict";
-const S = 512;
+const S = 512, MAX_WEBP = 490 * 1024, MIN_PACOTE = 3, MAX_PACOTE = 30;
 const $ = s => document.querySelector(s);
 const nativo = window.ZapNative || null;
+const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+const espera = ms => new Promise(ok => setTimeout(ok, ms));
 
-/* ---------- estado ---------- */
-const st = { forma: "bolinha", fundo: "#0B141A", zoom: 1, px: 0, py: 0, inicio: 0, dur: 5, texto: "", som: true };
-const video = document.createElement("video");
-video.playsInline = true; video.preload = "auto"; video.muted = true; video.loop = false;
-let urlAtual = null, rodandoPrevia = false, figAtual = null;
-let ac = null, monitor = null, dest = null;
+function aviso(t, ms = 2800) {
+  const a = $("#aviso"); a.textContent = t; a.classList.add("ver");
+  clearTimeout(aviso.t); aviso.t = setTimeout(() => a.classList.remove("ver"), ms);
+}
+const blobParaBase64 = b => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.readAsDataURL(b); });
+const blobParaDataURL = b => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.readAsDataURL(b); });
 
-function ligaAudio() {
-  if (ac) return ac.resume();
-  const AC = window.AudioContext || window.webkitAudioContext;
-  ac = new AC();
-  const src = ac.createMediaElementSource(video);
-  monitor = ac.createGain(); monitor.gain.value = 0;
-  dest = ac.createMediaStreamDestination();
-  src.connect(monitor).connect(ac.destination);
-  src.connect(dest);
-  return ac.resume();
+/* ================= banco local ================= */
+const db = new Promise((ok, erro) => {
+  const r = indexedDB.open("zapaaki", 2);
+  r.onupgradeneeded = () => {
+    const d = r.result;
+    if (!d.objectStoreNames.contains("figs")) d.createObjectStore("figs", { keyPath: "id" });
+    if (!d.objectStoreNames.contains("colecoes")) d.createObjectStore("colecoes", { keyPath: "id" });
+  };
+  r.onsuccess = () => ok(r.result); r.onerror = () => erro(r.error);
+});
+async function tx(loja, modo, fn) {
+  const d = await db;
+  return new Promise((ok, erro) => {
+    const t = d.transaction(loja, modo); const r = fn(t.objectStore(loja));
+    t.oncomplete = () => ok(r && r.result); t.onerror = () => erro(t.error);
+  });
+}
+const todos = loja => tx(loja, "readonly", s => s.getAll()).then(x => x || []);
+const grava = (loja, v) => tx(loja, "readwrite", s => s.put(v));
+const tira = (loja, id) => tx(loja, "readwrite", s => s.delete(id));
+
+async function colecoes() {
+  let cs = await todos("colecoes");
+  if (!cs.length) { const c = { id: Date.now(), nome: "Minhas figurinhas" }; await grava("colecoes", c); cs = [c]; }
+  return cs.sort((a, b) => b.id - a.id);
+}
+async function figsPorColecao() {
+  const cs = await colecoes(), padrao = cs[cs.length - 1].id, figs = await todos("figs"), m = new Map();
+  cs.forEach(c => m.set(c.id, []));
+  figs.sort((a, b) => a.id - b.id).forEach(f => {
+    if (!f.mp4 && f.blob) f.mp4 = f.blob;        // figurinha da versão 1
+    const c = m.has(f.colecao) ? f.colecao : padrao; m.get(c).push(f);
+  });
+  return { cs, m };
 }
 
-/* ---------- navegação ---------- */
+/* ================= navegação ================= */
+let colAtual = null;
 function vaiPara(id) {
   document.querySelectorAll(".tela").forEach(t => t.classList.toggle("ativa", t.id === id));
   window.scrollTo(0, 0);
   rodandoPrevia = id === "tEditor";
-  if (rodandoPrevia) laçoPrevia(); else video.pause();
-  if (id !== "tResultado") $("#vFinal").pause();
-  if (id === "tInicio") mostraGrade();
+  if (rodandoPrevia) { reiniciaClipe(); laçoPrevia(); } else pausaTudo();
+  if (id === "tInicio") mostraInicio();
+  if (id === "tColecao") mostraColecao();
 }
-document.querySelectorAll("[data-volta]").forEach(b => b.onclick = () => vaiPara("tInicio"));
+document.querySelectorAll("[data-volta]").forEach(b => b.onclick = voltar);
+function voltar() {
+  const aberto = document.querySelector(".veu.aberto");
+  if (aberto) { aberto.classList.remove("aberto"); return true; }
+  const ativa = document.querySelector(".tela.ativa").id;
+  if (ativa === "tEditor") { vaiPara(colAtual ? "tColecao" : "tInicio"); return true; }
+  if (ativa === "tColecao") { vaiPara("tInicio"); return true; }
+  return false;
+}
+window.zapVoltar = voltar;
+document.querySelectorAll(".veu").forEach(v => v.addEventListener("click", e => { if (e.target === v || e.target.closest("[data-fecha]")) v.classList.remove("aberto"); }));
+const abreVeu = id => $(id).classList.add("aberto");
+const fechaVeus = () => document.querySelectorAll(".veu").forEach(v => v.classList.remove("aberto"));
 
-function aviso(t) {
-  const a = $("#aviso"); a.textContent = t; a.classList.add("ver");
-  clearTimeout(aviso.t); aviso.t = setTimeout(() => a.classList.remove("ver"), 2600);
+/* ================= início ================= */
+let urlsMini = [];
+function limpaMinis() { urlsMini.forEach(u => URL.revokeObjectURL(u)); urlsMini = []; }
+function urlDa(f) {
+  if (!f.webp) return f.capa;                    // figurinhas da versão 1 não têm a animação
+  const u = URL.createObjectURL(f.webp); urlsMini.push(u); return u;
 }
 
-/* ---------- banco local (IndexedDB) ---------- */
-const db = new Promise((ok, erro) => {
-  const r = indexedDB.open("zapaaki", 1);
-  r.onupgradeneeded = () => r.result.createObjectStore("figs", { keyPath: "id" });
-  r.onsuccess = () => ok(r.result); r.onerror = () => erro(r.error);
-});
-async function tx(modo, fn) {
-  const d = await db;
-  return new Promise((ok, erro) => {
-    const t = d.transaction("figs", modo), s = t.objectStore("figs");
-    const r = fn(s); t.oncomplete = () => ok(r && r.result); t.onerror = () => erro(t.error);
-  });
-}
-const listar = () => tx("readonly", s => s.getAll());
-const guardar = f => tx("readwrite", s => s.put(f));
-const apagar = id => tx("readwrite", s => s.delete(id));
-
-async function mostraGrade() {
-  let figs = [];
-  try { figs = (await listar()) || []; } catch (e) {}
-  figs.sort((a, b) => b.id - a.id);
-  const g = $("#grade"); g.innerHTML = "";
-  $("#vazio").hidden = figs.length > 0;
-  for (const f of figs) {
-    const b = document.createElement("button");
-    b.className = "item"; b.setAttribute("aria-label", "Abrir figurinha");
-    b.innerHTML = `<img alt="" src="${f.capa}"><span class="tocar"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></span>`;
-    b.onclick = () => abreResultado(f);
-    g.appendChild(b);
+async function mostraInicio() {
+  limpaMinis();
+  const { cs, m } = await figsPorColecao();
+  const lista = $("#listaCol"); lista.innerHTML = "";
+  for (const c of cs) {
+    const fs = m.get(c.id), prontas = fs.filter(f => f.webp).length;
+    const b = document.createElement("button"); b.className = "col";
+    const ult = fs.slice(-4);
+    b.innerHTML = `<div class="miniaturas">${ult.map(f => `<img alt="" src="${f.capa}">`).join("")}${"<i></i>".repeat(4 - ult.length)}</div>
+      <div class="info"><b></b><small class="${prontas >= MIN_PACOTE ? "ok" : ""}">${fs.length} figurinha${fs.length === 1 ? "" : "s"} · ${prontas >= MIN_PACOTE ? "pronta pro WhatsApp ✓" : `faltam ${MIN_PACOTE - prontas} pro WhatsApp`}</small></div>
+      <span class="seta">›</span>`;
+    b.querySelector("b").textContent = c.nome;
+    b.onclick = () => { colAtual = c.id; vaiPara("tColecao"); };
+    lista.appendChild(b);
   }
 }
+$("#bCriarInicio").onclick = async () => { colAtual = colAtual || (await colecoes())[0].id; abreVeu("#veuFonte"); };
 
-/* ---------- escolher vídeo ---------- */
-$("#bCriar").onclick = () => $("#veu").classList.add("aberto");
-$("#veu").onclick = e => { if (e.target.id === "veu") $("#veu").classList.remove("aberto"); };
-$("#oGaleria").onclick = () => { $("#veu").classList.remove("aberto"); $("#fGaleria").click(); };
-$("#oCamera").onclick = () => { $("#veu").classList.remove("aberto"); $("#fCamera").click(); };
-for (const id of ["#fGaleria", "#fCamera"]) {
-  $(id).onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) carregar(f); };
+/* nome de coleção */
+let renomeando = null;
+$("#bNovaCol").onclick = () => { renomeando = null; $("#tituloNome").textContent = "Nova coleção"; $("#iNome").value = ""; abreVeu("#veuNome"); setTimeout(() => $("#iNome").focus(), 200); };
+$("#bRenomear").onclick = async () => {
+  const c = (await colecoes()).find(x => x.id === colAtual); if (!c) return;
+  renomeando = c; $("#tituloNome").textContent = "Nome da coleção"; $("#iNome").value = c.nome; abreVeu("#veuNome");
+};
+$("#bSalvaNome").onclick = async () => {
+  const nome = $("#iNome").value.trim() || "Minhas figurinhas";
+  if (renomeando) { renomeando.nome = nome; await grava("colecoes", renomeando); fechaVeus(); mostraColecao(); return; }
+  const c = { id: Date.now(), nome }; await grava("colecoes", c); fechaVeus();
+  colAtual = c.id; vaiPara("tColecao");
+};
+$("#bApagarCol").onclick = async () => {
+  if (!confirm("Apagar a coleção e todas as figurinhas dela?")) return;
+  const { m } = await figsPorColecao();
+  for (const f of m.get(colAtual) || []) await tira("figs", f.id);
+  await tira("colecoes", colAtual); colAtual = null; aviso("Coleção apagada."); vaiPara("tInicio");
+};
+
+/* ================= coleção ================= */
+let figAberta = null;
+async function mostraColecao() {
+  limpaMinis();
+  const { cs, m } = await figsPorColecao();
+  const c = cs.find(x => x.id === colAtual); if (!c) { colAtual = null; return vaiPara("tInicio"); }
+  $("#nomeCol").textContent = c.nome;
+  const fs = m.get(c.id), prontas = fs.filter(f => f.webp).length;
+  $("#trilho").style.width = Math.min(100, prontas / MIN_PACOTE * 100) + "%";
+  $("#metaTexto").innerHTML = prontas >= MIN_PACOTE
+    ? `<b>Pronta!</b> ${prontas} de ${MAX_PACOTE} figurinhas. Toque em <b>Adicionar ao WhatsApp</b>.`
+    : `<b>Faltam ${MIN_PACOTE - prontas}.</b> O WhatsApp pede no mínimo ${MIN_PACOTE} figurinhas por coleção.`;
+  const g = $("#grade"); g.innerHTML = "";
+  if (fs.length < MAX_PACOTE) {
+    const mais = document.createElement("button"); mais.className = "item mais";
+    mais.innerHTML = "<span>+</span>Nova"; mais.onclick = () => abreVeu("#veuFonte"); g.appendChild(mais);
+  }
+  for (const f of fs.slice().reverse()) {
+    const b = document.createElement("button"); b.className = "item"; b.setAttribute("aria-label", "Abrir figurinha");
+    b.innerHTML = `<img alt="" src="${urlDa(f)}">${f.som ? '<span class="som">🔊</span>' : ""}`;
+    b.onclick = () => abreFig(f); g.appendChild(b);
+  }
+  const bp = $("#bPacote");
+  bp.disabled = prontas < MIN_PACOTE;
+  $("#bPacoteTexto").textContent = nativo ? "Adicionar ao WhatsApp" : "Adicionar ao WhatsApp (no app)";
+}
+
+function abreFig(f) {
+  figAberta = f;
+  $("#figGrande").src = urlDa(f);
+  $("#bPorSom").hidden = !f.som;
+  abreVeu("#veuFig");
+}
+$("#bApagarFig").onclick = async () => {
+  if (!figAberta || !confirm("Apagar esta figurinha?")) return;
+  await tira("figs", figAberta.id); fechaVeus(); aviso("Figurinha apagada."); mostraColecao();
+};
+
+const extDe = t => t.includes("mp4") ? (t.startsWith("audio") ? ".m4a" : ".mp4") : t.includes("ogg") ? ".ogg" : t.includes("wav") ? ".wav" : ".webm";
+function baixar(blob, nome) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nome;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+async function salvaNoCelular(blob, nome) {
+  if (nativo) return nativo.save(await blobParaBase64(blob), blob.type, nome) === "ok";
+  baixar(blob, nome); return true;
+}
+
+/* som no WhatsApp: salva vídeo + som e mostra o passo a passo */
+$("#bPorSom").onclick = async () => {
+  const f = figAberta; if (!f || !f.som) return;
+  const nVid = `zapaaki-${f.id}${extDe(f.mp4.type)}`, nSom = `zapaaki-som-${f.id}${extDe(f.som.type)}`;
+  const ok1 = await salvaNoCelular(f.mp4, nVid);
+  await espera(300);
+  const ok2 = await salvaNoCelular(f.som, nSom);
+  $("#nomeVid").textContent = nVid; $("#nomeSom").textContent = nSom;
+  $("#notaSom").innerHTML = ok1 && ok2
+    ? (nativo ? "Salvamos o vídeo na <b>Galeria</b> e o som em <b>Música/Zap.aaki</b>." : "O vídeo e o som foram baixados no seu aparelho.")
+    : "Não consegui salvar tudo. Tente de novo.";
+  $("#bAbreWhats").hidden = !nativo;
+  fechaVeus(); abreVeu("#veuSom");
+};
+$("#bAbreWhats").onclick = () => { nativo && nativo.abrirWhatsApp(); };
+$("#bMandarVideo").onclick = async () => {
+  const f = figAberta; if (!f) return;
+  const nome = `zapaaki-${f.id}${extDe(f.mp4.type)}`;
+  if (nativo) { nativo.share(await blobParaBase64(f.mp4), f.mp4.type, nome, true); return; }
+  const arq = new File([f.mp4], nome, { type: f.mp4.type });
+  if (navigator.canShare && navigator.canShare({ files: [arq] })) { try { await navigator.share({ files: [arq] }); } catch (e) {} }
+  else { baixar(f.mp4, nome); aviso("Vídeo baixado. Agora é só mandar no WhatsApp."); }
+};
+
+/* pacote oficial do WhatsApp */
+function bandeja(f) {
+  return new Promise(ok => {
+    const img = new Image(); img.onload = () => {
+      const c = document.createElement("canvas"); c.width = c.height = 96;
+      c.getContext("2d").drawImage(img, 0, 0, 96, 96); c.toBlob(ok, "image/png");
+    }; img.src = f.capa;
+  });
+}
+$("#bPacote").onclick = async () => {
+  if (!nativo) { aviso("Para virar coleção no WhatsApp, use o app Android do Zap.aaki.", 3600); return; }
+  const { cs, m } = await figsPorColecao();
+  const c = cs.find(x => x.id === colAtual), fs = m.get(colAtual).filter(f => f.webp).slice(-MAX_PACOTE);
+  if (fs.length < MIN_PACOTE) return aviso(`Faltam ${MIN_PACOTE - fs.length} figurinhas.`);
+  const id = "c" + c.id;
+  aviso("Preparando a coleção…", 6000);
+  nativo.limparPacote(id);
+  for (const f of fs) nativo.gravarArquivo(id, `f${f.id}.webp`, await blobParaBase64(f.webp));
+  nativo.gravarArquivo(id, "tray.png", await blobParaBase64(await bandeja(fs[fs.length - 1])));
+  const r = nativo.adicionarPacote(JSON.stringify({
+    id, nome: c.nome.slice(0, 120), versao: String(Date.now()),
+    figurinhas: fs.map(f => ({ arquivo: `f${f.id}.webp`, emojis: ["😂"] }))
+  }));
+  if (r !== "ok") aviso(r === "sem-whatsapp" ? "WhatsApp não encontrado neste celular." : "Não consegui preparar a coleção.");
+};
+window.zapResultadoPacote = (estado, msg) => {
+  if (estado === "ok") aviso("Coleção no WhatsApp! 🎉");
+  else if (estado === "erro") aviso("O WhatsApp recusou: " + (msg || "erro desconhecido"), 5000);
+};
+
+/* ================= editor ================= */
+const st = { forma: "quadrado", zoom: 1, px: 0, py: 0, inicio: 0, dur: 5, texto: "", som: "video", somInicio: 0 };
+const video = document.createElement("video");
+video.playsInline = true; video.preload = "auto"; video.muted = true;
+const foto = new Image();
+const audioEl = new Audio(); audioEl.preload = "auto";
+let visual = null, urlVisual = null, urlSom = null, somPronto = false, nomeSom = "";
+let ac = null, gVideo, gAudio, monitor, dest;
+let rodandoPrevia = false, relogio0 = 0;
+
+function ligaAudio() {
+  if (!ac) {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    dest = ac.createMediaStreamDestination();
+    monitor = ac.createGain(); monitor.gain.value = 0; monitor.connect(ac.destination);
+    const mix = ac.createGain(); mix.connect(dest); mix.connect(monitor);
+    gVideo = ac.createGain(); gAudio = ac.createGain(); gVideo.connect(mix); gAudio.connect(mix);
+    ac.createMediaElementSource(video).connect(gVideo);
+    ac.createMediaElementSource(audioEl).connect(gAudio);
+    video.muted = false; audioEl.muted = false;
+    ajustaGanhos();
+  }
+  return ac.resume();
+}
+const usaSomExtra = () => ["gravar", "arquivo", "link"].includes(st.som) && somPronto;
+const temSom = () => (st.som === "video" && visual?.tipo === "video") || usaSomExtra();
+function ajustaGanhos() {
+  if (!ac) return;
+  gVideo.gain.value = st.som === "video" ? 1 : 0;
+  gAudio.gain.value = usaSomExtra() ? 1 : 0;
+}
+
+/* --- escolher o visual --- */
+$("#oGaleria").onclick = () => { fechaVeus(); $("#fGaleria").click(); };
+$("#oCamera").onclick = () => { fechaVeus(); $("#fCamera").click(); };
+for (const id of ["#fGaleria", "#fCamera"]) $(id).onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) carregar(f); };
+
+async function duracaoDe(el) {
+  if (isFinite(el.duration)) return el.duration;
+  el.currentTime = 1e7;
+  await new Promise(ok => { const f = () => { if (isFinite(el.duration)) { el.removeEventListener("durationchange", f); ok(); } }; el.addEventListener("durationchange", f); setTimeout(ok, 3000); });
+  el.currentTime = 0; return isFinite(el.duration) ? el.duration : 0;
 }
 
 async function carregar(arquivo) {
-  if (urlAtual) URL.revokeObjectURL(urlAtual);
-  urlAtual = URL.createObjectURL(arquivo);
-  video.src = urlAtual;
+  if (urlVisual) URL.revokeObjectURL(urlVisual);
+  urlVisual = URL.createObjectURL(arquivo);
+  const ehFoto = (arquivo.type || "").startsWith("image/");
   try {
-    await new Promise((ok, erro) => { video.onloadedmetadata = ok; video.onerror = () => erro(new Error("vídeo")); });
-    if (!isFinite(video.duration)) { // webm sem duração no cabeçalho
-      video.currentTime = 1e7;
-      await new Promise(ok => video.ondurationchange = () => isFinite(video.duration) && ok());
-      video.currentTime = 0;
+    if (ehFoto) {
+      foto.src = urlVisual; await foto.decode();
+      visual = { tipo: "imagem", el: foto, w: foto.naturalWidth, h: foto.naturalHeight };
+      video.removeAttribute("src"); video.load();
+    } else {
+      video.src = urlVisual;
+      await new Promise((ok, erro) => { video.onloadedmetadata = ok; video.onerror = () => erro(new Error("video")); });
+      await duracaoDe(video);
+      visual = { tipo: "video", el: video, w: video.videoWidth, h: video.videoHeight };
     }
-  } catch (e) { aviso("Não consegui abrir esse vídeo. Tenta outro?"); return; }
-  Object.assign(st, { zoom: 1, px: 0, py: 0, inicio: 0 });
-  $("#rZoom").value = 1;
-  ajustaTrecho();
-  video.muted = true; $("#bOuvir").textContent = "🔇 Ouvir";
-  if (monitor) monitor.gain.value = 0;
-  vaiPara("tEditor");
-  video.currentTime = 0;
-  video.play().catch(() => {});
-}
-window.zapCarregar = carregar; // usado nos testes
+  } catch (e) { aviso("Não consegui abrir esse arquivo. Tenta outro?"); return; }
 
-/* ---------- controles ---------- */
-document.querySelectorAll("[data-grupo]").forEach(grupo => {
-  grupo.addEventListener("click", e => {
-    const b = e.target.closest("[data-v]"); if (!b) return;
-    grupo.querySelectorAll("[data-v]").forEach(x => x.classList.toggle("sel", x === b));
-    const k = grupo.dataset.grupo, v = b.dataset.v;
-    st[k] = k === "dur" ? Number(v) : v;
-    if (k === "dur") ajustaTrecho();
-  });
-});
+  Object.assign(st, { zoom: 1, px: 0, py: 0, inicio: 0 });
+  $("#rZoom").value = 1; $("#rInicio").value = 0;
+  // foto não tem som próprio: sugere gravar; vídeo usa o som dele
+  $("#chipSomVideo").hidden = ehFoto;
+  $("#chip10").hidden = !ehFoto;
+  if (ehFoto && st.som === "video") escolheSom(somPronto ? "arquivo" : "gravar");
+  if (!ehFoto && st.dur > 5) escolheChip("dur", "5");
+  $("#rInicio").hidden = ehFoto;
+  ajustaTrecho();
+  const cs = await colecoes(); const sel = $("#sDestino"); sel.innerHTML = "";
+  for (const c of cs) { const o = document.createElement("option"); o.value = c.id; o.textContent = c.nome; sel.appendChild(o); }
+  sel.value = String(colAtual || cs[0].id);
+  vaiPara("tEditor");
+}
+window.zapCarregar = carregar;
+
+/* --- chips --- */
+function escolheChip(grupo, v) {
+  const g = document.querySelector(`[data-grupo="${grupo}"]`);
+  g.querySelectorAll("[data-v]").forEach(x => x.classList.toggle("sel", x.dataset.v === v));
+  st[grupo] = grupo === "dur" ? Number(v) : v;
+  if (grupo === "dur") { ajustaTrecho(); reiniciaClipe(); }
+  if (grupo === "som") mostraPainelSom();
+}
+document.querySelectorAll("[data-grupo]").forEach(g => g.addEventListener("click", e => {
+  const b = e.target.closest("[data-v]"); if (b) escolheChip(g.dataset.grupo, b.dataset.v);
+}));
+const escolheSom = v => escolheChip("som", v);
+
+function mostraPainelSom() {
+  const extra = ["gravar", "arquivo", "link"].includes(st.som);
+  $("#pGravar").hidden = st.som !== "gravar" || (somPronto && !gravadorMic);
+  $("#pArquivo").hidden = st.som !== "arquivo" || somPronto;
+  $("#pLink").hidden = st.som !== "link" || somPronto;
+  $("#somOk").hidden = !(extra && somPronto);
+  $("#lSomOk").textContent = "✓ " + nomeSom;
+  $("#pTrechoSom").hidden = !(extra && somPronto && audioEl.duration > st.dur + 0.3);
+  $("#lSom").textContent = st.som === "video" ? "som original" : st.som === "nenhum" ? "sem som" : somPronto ? "pronto" : "escolha um";
+  ajustaGanhos(); reiniciaClipe();
+}
+
+/* --- som: arquivo / link / microfone --- */
+async function usarSom(blob, nome) {
+  if (urlSom) URL.revokeObjectURL(urlSom);
+  urlSom = URL.createObjectURL(blob);
+  audioEl.src = urlSom;
+  try {
+    await new Promise((ok, erro) => { audioEl.onloadedmetadata = ok; audioEl.onerror = () => erro(new Error("audio")); });
+    await duracaoDe(audioEl);
+  } catch (e) { somPronto = false; aviso("Esse arquivo não tem som que eu consiga tocar."); mostraPainelSom(); return; }
+  somPronto = true; nomeSom = `${nome} · ${mmss(audioEl.duration)}`;
+  st.somInicio = 0; const r = $("#rSomInicio"); r.max = Math.max(0, audioEl.duration - st.dur).toFixed(1); r.value = 0;
+  $("#lTrechoSom").textContent = "0:00";
+  mostraPainelSom();
+  aviso("Som pronto! Toque em Ouvir para conferir.");
+}
+$("#bTiraSom").onclick = () => { somPronto = false; audioEl.pause(); mostraPainelSom(); };
+$("#bEscolheSom").onclick = () => $("#fSom").click();
+$("#fSom").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) usarSom(f, f.name.replace(/\.[^.]+$/, "")); };
+$("#rSomInicio").oninput = e => { st.somInicio = Number(e.target.value); $("#lTrechoSom").textContent = mmss(st.somInicio); reiniciaClipe(); };
+
+$("#bLink").onclick = async () => {
+  let url = $("#iLink").value.trim(); if (!url) return;
+  if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+  $("#bLink").textContent = "…";
+  try {
+    const r = await fetch(nativo ? "/baixar?url=" + encodeURIComponent(url) : url);
+    if (!r.ok) throw new Error("http");
+    const b = await r.blob();
+    if (!/^(audio|video)\//.test(b.type) && b.type !== "application/octet-stream") throw new Error("tipo");
+    await usarSom(b, decodeURIComponent(url.split("/").pop().split("?")[0]).replace(/\.[^.]+$/, "") || "Som do link");
+  } catch (e) {
+    aviso("Esse link não é de um arquivo de som. Use um link direto de MP3 ou vídeo (Instagram, TikTok e YouTube não dão).", 5200);
+  }
+  $("#bLink").textContent = "Usar";
+};
+
+let gravadorMic = null, relogioMic = null;
+$("#bMic").onclick = async () => {
+  if (gravadorMic) { gravadorMic.stop(); return; }
+  let fluxo;
+  try { fluxo = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  catch (e) { aviso("Libere o microfone para gravar sua voz."); return; }
+  pausaTudo();
+  const tipo = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm"].find(t => MediaRecorder.isTypeSupported(t)) || "";
+  const rec = new MediaRecorder(fluxo, tipo ? { mimeType: tipo } : {});
+  const partes = []; rec.ondataavailable = e => e.data.size && partes.push(e.data);
+  rec.onstop = async () => {
+    fluxo.getTracks().forEach(t => t.stop()); clearInterval(relogioMic); gravadorMic = null;
+    $("#bMic").classList.remove("gravando"); $("#lMic").textContent = "Toque para gravar";
+    await usarSom(new Blob(partes, { type: rec.mimeType || "audio/webm" }), "Sua voz");
+  };
+  rec.start(); gravadorMic = rec;
+  const t0 = Date.now(), lim = Math.max(st.dur, 10);
+  $("#bMic").classList.add("gravando");
+  relogioMic = setInterval(() => {
+    const s = (Date.now() - t0) / 1000;
+    $("#lMic").textContent = `Gravando ${mmss(s)} · toque para parar`;
+    if (s >= lim) rec.stop();
+  }, 200);
+};
+
+/* --- outros controles --- */
 $("#iTexto").oninput = e => st.texto = e.target.value.toUpperCase();
 $("#rZoom").oninput = e => st.zoom = Number(e.target.value);
-$("#rInicio").oninput = e => { st.inicio = Number(e.target.value); video.currentTime = st.inicio; rotuloTrecho(); };
-$("#bSom").onclick = e => {
-  st.som = !st.som; e.currentTarget.classList.toggle("on", st.som);
-  e.currentTarget.setAttribute("aria-checked", st.som);
-};
+$("#rInicio").oninput = e => { st.inicio = Number(e.target.value); rotuloTrecho(); reiniciaClipe(); };
 $("#bOuvir").onclick = async () => {
   await ligaAudio();
   const ouvindo = monitor.gain.value > 0;
   monitor.gain.value = ouvindo ? 0 : 1;
-  video.muted = ouvindo;
+  video.muted = false; audioEl.muted = false;
   $("#bOuvir").textContent = ouvindo ? "🔇 Ouvir" : "🔊 Ouvindo";
-  video.play().catch(() => {});
+  reiniciaClipe();
 };
-
-const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 function ajustaTrecho() {
+  if (visual?.tipo !== "video") { rotuloTrecho(); return; }
   const max = Math.max(0, (video.duration || 0) - st.dur);
   const r = $("#rInicio"); r.max = max.toFixed(1); r.disabled = max <= 0;
   if (st.inicio > max) { st.inicio = max; r.value = max; }
   rotuloTrecho();
+  $("#rSomInicio").max = Math.max(0, (audioEl.duration || 0) - st.dur).toFixed(1);
 }
 function rotuloTrecho() {
-  const fim = Math.min(st.inicio + st.dur, video.duration || st.dur);
-  $("#lTrecho").textContent = `${mmss(st.inicio)} → ${mmss(fim)}`;
+  $("#lTrecho").textContent = visual?.tipo === "video" ? `${mmss(st.inicio)} → ${mmss(st.inicio + duracaoClipe())}` : `${st.dur} segundos`;
 }
 
 /* arrastar para enquadrar */
@@ -392,193 +726,241 @@ const previa = $("#previa"), pctx = previa.getContext("2d");
 let arrasto = null;
 previa.addEventListener("pointerdown", e => { arrasto = { x: e.clientX, y: e.clientY, px: st.px, py: st.py }; previa.setPointerCapture(e.pointerId); });
 previa.addEventListener("pointermove", e => {
-  if (!arrasto) return;
-  const k = S / previa.clientWidth;
-  st.px = arrasto.px + (e.clientX - arrasto.x) * k;
-  st.py = arrasto.py + (e.clientY - arrasto.y) * k;
+  if (!arrasto) return; const k = S / previa.clientWidth;
+  st.px = arrasto.px + (e.clientX - arrasto.x) * k; st.py = arrasto.py + (e.clientY - arrasto.y) * k;
 });
 previa.addEventListener("pointerup", () => arrasto = null);
 previa.addEventListener("pointercancel", () => arrasto = null);
-previa.addEventListener("wheel", e => {
-  e.preventDefault();
-  st.zoom = Math.min(3, Math.max(1, st.zoom - e.deltaY * 0.002)); $("#rZoom").value = st.zoom;
-}, { passive: false });
+previa.addEventListener("wheel", e => { e.preventDefault(); st.zoom = Math.min(3, Math.max(1, st.zoom - e.deltaY * 0.002)); $("#rZoom").value = st.zoom; }, { passive: false });
 
-/* ---------- desenho da figurinha ---------- */
+/* --- relógio do clipe (vídeo e som andam juntos) --- */
+const duracaoClipe = () => visual?.tipo === "video" ? Math.max(0.5, Math.min(st.dur, (video.duration || st.dur) - st.inicio)) : st.dur;
+const tempoClipe = () => visual?.tipo === "video" ? video.currentTime - st.inicio : (performance.now() - relogio0) / 1000;
+function reiniciaClipe() {
+  if (!visual) return;
+  relogio0 = performance.now();
+  if (visual.tipo === "video") { video.currentTime = st.inicio; if (rodandoPrevia) video.play().catch(() => { video.muted = true; video.play().catch(() => {}); }); }
+  if (usaSomExtra()) { audioEl.currentTime = st.somInicio; if (rodandoPrevia) audioEl.play().catch(() => {}); }
+  else audioEl.pause();
+}
+function pausaTudo() { video.pause(); audioEl.pause(); }
+function laçoPrevia() {
+  if (!rodandoPrevia) return;
+  if (visual) {
+    const t = tempoClipe();
+    if (t >= duracaoClipe() || t < -0.3 || (visual.tipo === "video" && video.ended)) reiniciaClipe();
+    desenha(pctx, "fig");
+  }
+  requestAnimationFrame(laçoPrevia);
+}
+
+/* --- desenho --- */
 function caminho(ctx, x, w) {
   ctx.beginPath();
   if (st.forma === "bolinha") ctx.arc(x + w / 2, x + w / 2, w / 2, 0, Math.PI * 2);
   else if (st.forma === "quadrado") {
-    const r = w * 0.17;
+    const r = w * 0.14;
     ctx.moveTo(x + r, x); ctx.arcTo(x + w, x, x + w, x + w, r); ctx.arcTo(x + w, x + w, x, x + w, r);
     ctx.arcTo(x, x + w, x, x, r); ctx.arcTo(x, x, x + w, x, r); ctx.closePath();
   } else ctx.rect(x, x, w, w);
 }
-function linhasDaLegenda(ctx, txt) {
+function legenda(ctx, base) {
+  const txt = st.texto.trim(); if (!txt) return;
+  const fonte = t => `900 ${t}px Impact, "Arial Black", system-ui, sans-serif`;
+  const cabe = (l, t) => { ctx.font = fonte(t); return l.every(x => ctx.measureText(x).width <= S - 70); };
   let tam = 72, linhas = [txt];
-  const cabe = (l, t) => { ctx.font = `900 ${t}px Impact, "Arial Black", system-ui, sans-serif`; return l.every(x => ctx.measureText(x).width <= S - 70); };
   while (tam > 44 && !cabe(linhas, tam)) tam -= 4;
   if (!cabe(linhas, tam) && txt.includes(" ")) {
     const p = txt.split(" "), meio = Math.ceil(p.length / 2);
-    linhas = [p.slice(0, meio).join(" "), p.slice(meio).join(" ")];
-    tam = 64; while (tam > 28 && !cabe(linhas, tam)) tam -= 4;
+    linhas = [p.slice(0, meio).join(" "), p.slice(meio).join(" ")]; tam = 64;
   }
   while (tam > 20 && !cabe(linhas, tam)) tam -= 2;
-  return { linhas, tam };
+  ctx.font = fonte(tam); ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; ctx.lineJoin = "round";
+  ctx.lineWidth = Math.max(6, tam * 0.16); ctx.strokeStyle = "#111318"; ctx.fillStyle = "#fff";
+  linhas.forEach((l, i) => { const y = base - (linhas.length - 1 - i) * tam * 1.02; ctx.strokeText(l, S / 2, y); ctx.fillText(l, S / 2, y); });
 }
-function desenha(ctx) {
-  const vw = video.videoWidth, vh = video.videoHeight;
-  ctx.fillStyle = st.fundo; ctx.fillRect(0, 0, S, S);
-  const temBorda = st.forma !== "inteiro";
-  const m = temBorda ? 12 : 0, borda = temBorda ? 14 : 0;
-  const area = S - 2 * m, inner = area - 2 * borda, o = m + borda;
+function pintaMidia(ctx, o, inner) {
+  if (!visual) return;
+  const { w, h } = visual;
+  const esc = Math.max(inner / w, inner / h) * st.zoom, dw = w * esc, dh = h * esc;
+  const mx = (dw - inner) / 2, my = (dh - inner) / 2;
+  st.px = Math.max(-mx, Math.min(mx, st.px)); st.py = Math.max(-my, Math.min(my, st.py));
+  ctx.drawImage(visual.el, o + (inner - dw) / 2 + st.px, o + (inner - dh) / 2 + st.py, dw, dh);
+}
+/* "fig": figurinha com fundo transparente e borda branca · "video": quadrado cheio para o WhatsApp recortar */
+function desenha(ctx, modo) {
+  ctx.clearRect(0, 0, S, S);
+  if (modo === "video") {
+    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, S, S);
+    pintaMidia(ctx, 0, S); legenda(ctx, S - 46); return;
+  }
+  const borda = st.forma !== "inteiro";
+  const m = borda ? 12 : 0, b = borda ? 12 : 0, area = S - 2 * m, inner = area - 2 * b, o = m + b;
   ctx.save();
-  if (temBorda) {
-    ctx.shadowColor = "rgba(0,0,0,.25)"; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3;
-    caminho(ctx, m, area); ctx.fillStyle = "#fff"; ctx.fill();
-    ctx.shadowColor = "transparent";
+  if (borda) {
+    ctx.shadowColor = "rgba(0,0,0,.28)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2;
+    caminho(ctx, m, area); ctx.fillStyle = "#fff"; ctx.fill(); ctx.shadowColor = "transparent";
   }
   caminho(ctx, o, inner); ctx.clip();
-  ctx.fillStyle = "#222"; ctx.fillRect(o, o, inner, inner);
-  if (vw) {
-    const esc = Math.max(inner / vw, inner / vh) * st.zoom, dw = vw * esc, dh = vh * esc;
-    const mx = (dw - inner) / 2, my = (dh - inner) / 2;
-    st.px = Math.max(-mx, Math.min(mx, st.px)); st.py = Math.max(-my, Math.min(my, st.py));
-    ctx.drawImage(video, o + (inner - dw) / 2 + st.px, o + (inner - dh) / 2 + st.py, dw, dh);
-  }
+  pintaMidia(ctx, o, inner);
   ctx.restore();
-  const txt = st.texto.trim();
-  if (txt) {
-    const { linhas, tam } = linhasDaLegenda(ctx, txt);
-    ctx.font = `900 ${tam}px Impact, "Arial Black", system-ui, sans-serif`;
-    ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; ctx.lineJoin = "round";
-    ctx.lineWidth = Math.max(6, tam * 0.16); ctx.strokeStyle = "#111318"; ctx.fillStyle = "#fff";
-    const base = S - (st.forma === "bolinha" ? 84 : 54);
-    linhas.forEach((l, i) => {
-      const y = base - (linhas.length - 1 - i) * tam * 1.02;
-      ctx.strokeText(l, S / 2, y); ctx.fillText(l, S / 2, y);
-    });
-  }
-}
-function laçoPrevia() {
-  if (!rodandoPrevia) return;
-  if (!video.paused && (video.currentTime >= st.inicio + st.dur || video.currentTime < st.inicio - 0.3 || video.ended)) {
-    video.currentTime = st.inicio;
-  }
-  if (video.ended) { video.currentTime = st.inicio; video.play().catch(() => {}); }
-  desenha(pctx);
-  requestAnimationFrame(laçoPrevia);
+  legenda(ctx, S - (st.forma === "bolinha" ? 84 : 52));
 }
 
-/* ---------- gravar ---------- */
-function escolheFormato() {
-  const opcoes = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4;codecs=avc1,mp4a.40.2", "video/mp4",
-    "video/webm;codecs=vp8,opus", "video/webm"];
-  return opcoes.find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || "";
+/* ================= WebP animado (formato das figurinhas do WhatsApp) ================= */
+function pedacos(u8) {
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  const txt = o => String.fromCharCode(u8[o], u8[o + 1], u8[o + 2], u8[o + 3]);
+  if (txt(0) !== "RIFF" || txt(8) !== "WEBP") throw new Error("nao-webp");
+  const out = []; let o = 12;
+  while (o + 8 <= u8.length) {
+    const tipo = txt(o), tam = dv.getUint32(o + 4, true), total = 8 + tam + (tam & 1);
+    out.push({ tipo, bytes: u8.subarray(o, Math.min(o + total, u8.length)) }); o += total;
+  }
+  return out;
 }
-const vaiAte = t => new Promise(ok => {
-  if (Math.abs(video.currentTime - t) < 0.01 && video.readyState >= 2) return ok();
-  video.onseeked = () => { video.onseeked = null; ok(); }; video.currentTime = t;
+function montaWebpAnimado(quadros) {
+  const u24 = v => [v & 255, (v >> 8) & 255, (v >> 16) & 255];
+  const cab = (tipo, tam) => { const b = new Uint8Array(8); for (let i = 0; i < 4; i++) b[i] = tipo.charCodeAt(i); new DataView(b.buffer).setUint32(4, tam, true); return b; };
+  let alfa = false; const partes = [];
+  for (const q of quadros) {
+    const cs = pedacos(q.dados).filter(c => c.tipo === "ALPH" || c.tipo === "VP8 " || c.tipo === "VP8L");
+    if (cs.some(c => c.tipo !== "VP8 ")) alfa = true;
+    const corpo = cs.reduce((s, c) => s + c.bytes.length, 0), tam = 16 + corpo;
+    partes.push(cab("ANMF", tam), new Uint8Array([...u24(0), ...u24(0), ...u24(S - 1), ...u24(S - 1), ...u24(Math.max(20, Math.round(q.dur))), 0x02]), ...cs.map(c => c.bytes));
+    if (tam & 1) partes.push(new Uint8Array(1));
+  }
+  const vp8x = [cab("VP8X", 10), new Uint8Array([0x02 | (alfa ? 0x10 : 0), 0, 0, 0, ...u24(S - 1), ...u24(S - 1)])];
+  const anim = [cab("ANIM", 6), new Uint8Array([0, 0, 0, 0, 0, 0])];
+  const corpo = [new TextEncoder().encode("WEBP"), ...vp8x, ...anim, ...partes];
+  const total = corpo.reduce((s, p) => s + p.length, 0);
+  return new Blob([cab("RIFF", total), ...corpo], { type: "image/webp" });
+}
+/* Codifica os quadros guardados escolhendo a melhor qualidade que cabe nos 500 KB do WhatsApp. */
+async function webpDosQuadros(quadros) {
+  const c = document.createElement("canvas"); c.width = c.height = S;
+  const ctx = c.getContext("2d");
+  const codifica = (q, qual) => { ctx.clearRect(0, 0, S, S); ctx.drawImage(q.bm, 0, 0); return new Promise(ok => c.toBlob(ok, "image/webp", qual)); };
+  const validos = quadros.filter(q => q.bm);
+  if (!validos.length) throw new Error("sem-quadros");
+  // estima o tamanho com uma amostra e escolhe a qualidade
+  const amostra = validos.filter((_, i) => i % Math.max(1, Math.floor(validos.length / 6)) === 0);
+  let qual = 0.3;
+  for (const qq of [0.8, 0.65, 0.5, 0.38, 0.3]) {
+    let soma = 0; for (const q of amostra) soma += (await codifica(q, qq)).size;
+    if (soma / amostra.length * validos.length <= MAX_WEBP * 0.92) { qual = qq; break; }
+  }
+  const blobs = [];
+  for (const q of validos) blobs.push({ b: await codifica(q, qual), dur: q.dur });
+  validos.forEach(q => q.bm.close && q.bm.close());
+  if (blobs[0].b.type !== "image/webp") throw new Error("sem-webp");
+  let fr = await Promise.all(blobs.map(async q => ({ dados: new Uint8Array(await q.b.arrayBuffer()), dur: q.dur })));
+  webpDosQuadros.capa = blobs[0].b;
+  if (fr.length === 1) fr.push({ ...fr[0] });
+  const tamanho = f => f.reduce((s, x) => s + x.dados.length + 24, 0) + 40;
+  while (tamanho(fr) > MAX_WEBP && fr.length > 2) {          // passa do limite: junta quadros de 2 em 2
+    const nov = []; for (let i = 0; i < fr.length; i += 2) nov.push({ dados: fr[i].dados, dur: fr[i].dur + (fr[i + 1] ? fr[i + 1].dur : 0) }); fr = nov;
+  }
+  const w = montaWebpAnimado(fr);
+  if (w.size > MAX_WEBP) throw new Error("grande");
+  return w;
+}
+
+/* ================= criar ================= */
+function formatoVideo() {
+  return ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4;codecs=avc1,mp4a.40.2", "video/mp4", "video/webm;codecs=vp8,opus", "video/webm"]
+    .find(t => MediaRecorder.isTypeSupported(t)) || "";
+}
+function formatoSom() {
+  return ["audio/mp4;codecs=mp4a.40.2", "audio/mp4", "audio/ogg;codecs=opus", "audio/webm;codecs=opus", "audio/webm"]
+    .find(t => MediaRecorder.isTypeSupported(t)) || "";
+}
+const vaiAte = (el, t) => new Promise(ok => {
+  if (Math.abs(el.currentTime - t) < 0.01 && el.readyState >= 2) return ok();
+  const f = () => { el.removeEventListener("seeked", f); ok(); }; el.addEventListener("seeked", f); el.currentTime = t; setTimeout(ok, 1500);
 });
 
 $("#bGerar").onclick = async () => {
-  if (!video.videoWidth) return aviso("Escolha um vídeo primeiro.");
-  const formato = escolheFormato();
-  if (!formato) return aviso("Este aparelho não consegue gravar vídeo aqui. Atualize o navegador.");
+  if (!visual) return aviso("Escolha um vídeo ou foto primeiro.");
+  if (["gravar", "arquivo", "link"].includes(st.som) && !somPronto) return aviso("Falta escolher o som (ou toque em Sem som).");
+  if (!window.MediaRecorder || !formatoVideo()) return aviso("Este aparelho não consegue gravar aqui. Atualize o navegador.");
+  const destino = Number($("#sDestino").value);
+  const { m } = await figsPorColecao();
+  if ((m.get(destino) || []).length >= MAX_PACOTE) return aviso(`Essa coleção já tem ${MAX_PACOTE}. Crie outra coleção.`);
   try { await ligaAudio(); } catch (e) {}
-  rodandoPrevia = false; video.pause();
+  ajustaGanhos();
+  rodandoPrevia = false; pausaTudo();
   const tela = $("#gravando"); tela.classList.add("aberto");
-  const c = $("#cGrav"), ctx = c.getContext("2d");
+  const cf = document.createElement("canvas"); cf.width = cf.height = S;      // figurinha (transparente)
+  const cv = $("#cGrav"); const vctx = cv.getContext("2d"), fctx = cf.getContext("2d");
   try {
-    await vaiAte(st.inicio); desenha(ctx);
-    const capa = c.toDataURL("image/webp", 0.8);
-    const faixas = [...c.captureStream(30).getVideoTracks()];
-    if (st.som && dest) faixas.push(...dest.stream.getAudioTracks());
-    const rec = new MediaRecorder(new MediaStream(faixas), { mimeType: formato, videoBitsPerSecond: 1600000, audioBitsPerSecond: 128000 });
-    const partes = []; rec.ondataavailable = e => e.data.size && partes.push(e.data);
-    const parou = new Promise(ok => rec.onstop = ok);
-    video.muted = !st.som; if (monitor) monitor.gain.value = st.som ? 1 : 0;
-    const fim = Math.min(st.inicio + st.dur, video.duration);
-    rec.start(200);
-    await video.play();
+    if (visual.tipo === "video") await vaiAte(video, st.inicio);
+    if (usaSomExtra()) await vaiAte(audioEl, st.somInicio);
+    desenha(fctx, "fig"); desenha(vctx, "video");
+    const comSom = temSom() && dest;
+    const faixaSom = comSom ? dest.stream.getAudioTracks() : [];
+    const recV = new MediaRecorder(new MediaStream([...cv.captureStream(30).getVideoTracks(), ...faixaSom]), { mimeType: formatoVideo(), videoBitsPerSecond: 1800000, audioBitsPerSecond: 128000 });
+    const recS = comSom && formatoSom() ? new MediaRecorder(new MediaStream(faixaSom), { mimeType: formatoSom(), audioBitsPerSecond: 128000 }) : null;
+    const pv = [], ps = [];
+    recV.ondataavailable = e => e.data.size && pv.push(e.data);
+    if (recS) recS.ondataavailable = e => e.data.size && ps.push(e.data);
+    const paradoV = new Promise(ok => recV.onstop = ok), paradoS = recS ? new Promise(ok => recS.onstop = ok) : null;
+
+    const dur = duracaoClipe(), passo = dur <= 3 ? 80 : dur <= 5 ? 100 : 140;
+    const quadros = []; let ultimo = -1e9;
+    monitor.gain.value = comSom ? 1 : 0;
+    video.muted = false; audioEl.muted = false;   // o toque em "Criar" libera o som
+    recV.start(200); recS && recS.start(200);
+    const t0 = performance.now();
+    if (visual.tipo === "video") await video.play().catch(() => {});
+    if (usaSomExtra()) await audioEl.play().catch(() => {});
     await new Promise(ok => {
-      const passo = () => {
-        desenha(ctx);
-        const p = Math.min(1, (video.currentTime - st.inicio) / (fim - st.inicio));
-        $("#pBarra").style.width = (p * 100) + "%";
-        $("#pTexto").textContent = `Gravando… ${Math.max(0, Math.ceil(fim - video.currentTime))} s`;
-        if (video.currentTime >= fim || video.ended) return ok();
-        requestAnimationFrame(passo);
+      const quadro = () => {
+        const agora = performance.now() - t0;
+        desenha(fctx, "fig"); desenha(vctx, "video");
+        if (agora - ultimo >= passo) {
+          ultimo = agora;
+          const q = { t: agora, bm: null }; quadros.push(q);
+          q.p = createImageBitmap(cf).then(bm => q.bm = bm).catch(() => {});
+        }
+        const t = visual.tipo === "video" ? video.currentTime - st.inicio : agora / 1000;
+        $("#pBarra").style.width = Math.min(100, t / dur * 100) + "%";
+        $("#pTexto").textContent = `Gravando… ${Math.max(0, Math.ceil(dur - t))} s`;
+        if (t >= dur || (visual.tipo === "video" && video.ended)) return ok();
+        setTimeout(quadro, 30);   // temporizador: não depende da tela estar desenhando
       };
-      requestAnimationFrame(passo);
+      quadro();
     });
-    video.pause(); rec.stop(); await parou;
-    if (monitor) monitor.gain.value = 0; video.muted = true;
-    $("#bOuvir").textContent = "🔇 Ouvir";
-    const tipo = formato.split(";")[0];
-    const fig = { id: Date.now(), blob: new Blob(partes, { type: tipo }), tipo, capa };
-    try { await guardar(fig); } catch (e) {}
+    pausaTudo(); recV.stop(); recS && recS.stop();
+    await paradoV; if (paradoS) await paradoS;
+    monitor.gain.value = 0; $("#bOuvir").textContent = "🔇 Ouvir";
+    $("#pTexto").textContent = "Montando a figurinha…";
+    await Promise.all(quadros.map(q => q.p));
+    quadros.forEach((q, i) => q.dur = i < quadros.length - 1 ? quadros[i + 1].t - q.t : passo);
+
+    let webp = null; webpDosQuadros.capa = null;
+    const capaPng = quadros[0]?.bm ? (() => { const c = document.createElement("canvas"); c.width = c.height = 160; c.getContext("2d").drawImage(quadros[0].bm, 0, 0, 160, 160); return c.toDataURL("image/png"); })() : cf.toDataURL("image/png");
+    try { webp = await webpDosQuadros(quadros); } catch (e) { console.warn("webp", e); }
+    const capa = capaPng;
+    const tipoV = recV.mimeType.split(";")[0] || "video/mp4";
+    const fig = {
+      id: Date.now(), colecao: destino, capa, webp,
+      mp4: new Blob(pv, { type: tipoV }),
+      som: recS && ps.length ? new Blob(ps, { type: (recS.mimeType || formatoSom()).split(";")[0] }) : null
+    };
+    await grava("figs", fig);
     tela.classList.remove("aberto"); $("#pBarra").style.width = "0";
-    abreResultado(fig);
+    colAtual = destino; vaiPara("tColecao");
+    aviso(webp ? "Figurinha criada! ✨" : "Criada! (este navegador não gera a versão para coleção)");
   } catch (e) {
     console.error(e);
-    tela.classList.remove("aberto");
-    aviso("Deu ruim ao gravar. Tenta de novo?");
+    tela.classList.remove("aberto"); monitor && (monitor.gain.value = 0);
+    aviso("Deu ruim ao criar. Tenta de novo?");
     vaiPara("tEditor");
   }
 };
 
-/* ---------- resultado ---------- */
-let urlFinal = null;
-function abreResultado(fig) {
-  figAtual = fig;
-  if (urlFinal) URL.revokeObjectURL(urlFinal);
-  urlFinal = URL.createObjectURL(fig.blob);
-  const v = $("#vFinal"); v.src = urlFinal;
-  vaiPara("tResultado");
-  v.play().catch(() => {});
-}
-const extensao = t => t.includes("mp4") ? ".mp4" : ".webm";
-const nomeDo = f => `zapaaki-${f.id}${extensao(f.tipo)}`;
-const paraBase64 = blob => new Promise(ok => {
-  const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.readAsDataURL(blob);
-});
-
-async function enviar(paraWhats) {
-  const f = figAtual; if (!f) return;
-  if (nativo) { nativo.share(await paraBase64(f.blob), f.tipo, nomeDo(f), paraWhats); return; }
-  const arq = new File([f.blob], nomeDo(f), { type: f.tipo });
-  if (navigator.canShare && navigator.canShare({ files: [arq] })) {
-    try { await navigator.share({ files: [arq] }); } catch (e) {}
-  } else { baixar(f); aviso("Salvei o vídeo. Agora é só mandar no WhatsApp."); }
-}
-function baixar(f) {
-  const a = document.createElement("a"); a.href = URL.createObjectURL(f.blob); a.download = nomeDo(f);
-  document.body.appendChild(a); a.click(); a.remove();
-}
-$("#bWhats").onclick = () => enviar(true);
-$("#bCompartilhar").onclick = () => enviar(false);
-$("#bSalvar").onclick = async () => {
-  const f = figAtual; if (!f) return;
-  if (nativo) {
-    const r = nativo.save(await paraBase64(f.blob), f.tipo, nomeDo(f));
-    aviso(r === "ok" ? "Salvo na galeria, em Zap.aaki 📁" : "Não consegui salvar. Use Compartilhar.");
-  } else { baixar(f); aviso("Baixando o vídeo…"); }
-};
-$("#bOutra").onclick = () => $("#veu").classList.add("aberto");
-$("#bApagar").onclick = async () => {
-  if (!figAtual || !confirm("Apagar esta figurinha do app?")) return;
-  await apagar(figAtual.id); aviso("Figurinha apagada."); vaiPara("tInicio");
-};
-
-/* voltar do Android */
-window.zapVoltar = () => {
-  if ($("#veu").classList.contains("aberto")) { $("#veu").classList.remove("aberto"); return true; }
-  if (!$("#tInicio").classList.contains("ativa")) { vaiPara("tInicio"); return true; }
-  return false;
-};
-
-mostraGrade();
+mostraInicio();
 </script>
 </body>
 </html>

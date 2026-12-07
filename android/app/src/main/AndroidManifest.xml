@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- baixar o som de um link -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- gravar a própria voz para a figurinha -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+
     <queries>
         <package android:name="com.whatsapp" />
         <package android:name="com.whatsapp.w4b" />
@@ -18,6 +24,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTask"
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize">
@@ -25,18 +32,28 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Recebe vídeo compartilhado de outro app ("Compartilhar com Zap.aaki") -->
+            <!-- "Compartilhar com Zap.aaki" a partir de outro app -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="video/*" />
+                <data android:mimeType="image/*" />
             </intent-filter>
         </activity>
 
+        <!-- arquivos temporários para compartilhar -->
         <provider
             android:name=".Arquivos"
             android:authorities="br.com.aaki.zap.arquivos"
             android:exported="false"
             android:grantUriPermissions="true" />
+
+        <!-- coleções de figurinhas lidas pelo WhatsApp -->
+        <provider
+            android:name=".Pacotes"
+            android:authorities="br.com.aaki.zap.stickers"
+            android:enabled="true"
+            android:exported="true"
+            android:readPermission="com.whatsapp.sticker.READ" />
     </application>
 </manifest>

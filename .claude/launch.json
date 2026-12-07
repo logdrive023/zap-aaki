@@ -1,6 +1,6 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "site", "runtimeExecutable": "python", "runtimeArgs": ["-m", "http.server", "5179", "--directory", "site"], "port": 5179 }
+    { "name": "zap-site", "runtimeExecutable": "python", "runtimeArgs": ["-m", "http.server", "5180", "--directory", "site"], "port": 5180 }
   ]
 }

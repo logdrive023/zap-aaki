@@ -1,23 +1,29 @@
 # Zap.aaki — figurinha com som
 
-Pega qualquer vídeo, corta o pedaço, coloca legenda e manda **com som** no WhatsApp, em formato de figurinha
-(bolinha ou quadrado com borda branca). Grátis, sem cadastro, sem marca d'água, tudo no próprio celular.
+Vídeo ou foto + som (sua voz, MP3, link ou o som do vídeo) → figurinha animada, organizada em **coleções**
+que entram no WhatsApp com um toque ("Adicionar ao WhatsApp", API oficial de pacotes de figurinhas).
+Grátis, sem cadastro, sem marca d'água, tudo no próprio celular.
 
-> O WhatsApp não toca som em figurinha da aba de figurinhas. O Zap.aaki gera um **vídeo curto (MP4 512×512)
-> com cara de figurinha**, que toca com som direto na conversa.
+> **Sobre o som:** o WhatsApp tem figurinha com som nativa (nov/2026), mas não oferece API para um app
+> colocar o som dentro dela. Por isso cada figurinha sai em 3 arquivos: o **WebP animado** (vai para a
+> coleção), o **vídeo MP4** e o **som M4A**. O botão "Pôr o som no WhatsApp" salva os dois últimos e mostra
+> os 3 passos dentro do WhatsApp (Criar → 🔊 → Arquivo). Não usamos protocolo não oficial (risco de banir a conta).
 
 ## O que tem aqui
 | Pasta | O quê |
 |---|---|
 | `site/index.html` | Landing page (Zap.aaki) com download do APK |
-| `site/app.html` | O editor: roda no navegador **e** dentro do APK (é o mesmo arquivo) |
+| `site/app.html` | O editor: coleções, som de várias fontes, WebP animado. Roda no navegador **e** dentro do APK |
 | `site/zapaaki.apk` | APK pronto (~30 KB), assinado com a chave de teste |
-| `android/` | App Android em Java puro: WebView + escolher vídeo + mandar no WhatsApp + salvar na galeria |
+| `android/` | App Android em Java puro: WebView + coleção no WhatsApp (`Pacotes.java`) + microfone + baixar link + salvar |
 
 ## Como funciona o editor
-Canvas 512×512 desenha o vídeo recortado (bolinha/quadrado/inteiro), a borda branca e a legenda;
-`MediaRecorder` grava o canvas + o áudio do vídeo (Web Audio) em MP4 (H.264 + AAC; cai para WebM se o aparelho não tiver MP4).
-As figurinhas ficam no IndexedDB do aparelho ("Minhas figurinhas"). Nada vai para servidor.
+- Canvas 512×512 desenha a figurinha **transparente** (quadrado, bolinha ou sem borda, com borda branca e legenda).
+- Durante a gravação, os quadros viram `ImageBitmap`; depois são codificados em WebP com a maior qualidade que
+  cabe em **500 KB** e montados num **WebP animado** (VP8X + ANIM + ANMF) no próprio navegador.
+- Ao mesmo tempo, `MediaRecorder` grava o MP4 (H.264 + AAC) e o som sozinho (M4A), mixando via Web Audio
+  o som do vídeo ou o som escolhido (microfone, arquivo ou link).
+- Coleções e figurinhas ficam no IndexedDB do aparelho. O WhatsApp exige de 3 a 30 figurinhas por coleção.
 
 ## Gerar o APK
 ```powershell
