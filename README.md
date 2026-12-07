@@ -23,7 +23,8 @@ Grátis, sem cadastro, sem marca d'água, tudo no próprio celular.
   cabe em **500 KB** e montados num **WebP animado** (VP8X + ANIM + ANMF) no próprio navegador.
 - Ao mesmo tempo, `MediaRecorder` grava o MP4 (H.264 + AAC) e o som sozinho (M4A), mixando via Web Audio
   o som do vídeo ou o som escolhido (microfone, arquivo ou link).
-- Coleções e figurinhas ficam no IndexedDB do aparelho. O WhatsApp exige de 3 a 30 figurinhas por coleção.
+- Coleções e figurinhas ficam no IndexedDB do aparelho. O WhatsApp exige de 3 a 30 por coleção: com 1 ou 2,
+  o app completa com cópias (bytes diferentes, 1 ms a menos no último quadro) para a pessoa poder subir já com 1.
 
 ## Gerar o APK
 ```powershell
