@@ -25,7 +25,7 @@ $main = "$and\app\src\main"
   Set-Content "$out\AndroidManifest.xml" -Encoding UTF8
 & "$bt\aapt2.exe" compile --dir "$main\res" -o "$out\res\res.zip"; if ($LASTEXITCODE) { throw "aapt2 compile" }
 & "$bt\aapt2.exe" link -o "$out\base.apk" -I $jar --manifest "$out\AndroidManifest.xml" `
-  --min-sdk-version 26 --target-sdk-version 36 --version-code 5 --version-name 1.1.3 `
+  --min-sdk-version 26 --target-sdk-version 36 --version-code 6 --version-name 1.1.4 `
   --java "$out\gen" "$out\res\res.zip"
 if ($LASTEXITCODE) { throw "aapt2 link" }
 
