@@ -69,6 +69,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .whats{background:var(--verde);color:#fff;border-color:var(--verde)}
 .sec{background:#fff}
 .btn[disabled]{opacity:.45;box-shadow:none}
+.whats.falta{background:#fff;color:var(--verde);border-color:var(--verde)}
+#bPacote{min-height:62px;font-size:1.12rem;box-shadow:0 4px 0 #157a3c}
 
 /* folhas */
 .veu{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;z-index:20}
@@ -464,9 +466,10 @@ async function mostraColecao() {
     b.innerHTML = `<img alt="" src="${urlDa(f)}">${f.som ? '<span class="som">🔊</span>' : ""}`;
     b.onclick = () => abreFig(f); g.appendChild(b);
   }
-  const bp = $("#bPacote");
-  bp.disabled = prontas < MIN_PACOTE;
-  $("#bPacoteTexto").textContent = nativo ? "Adicionar ao WhatsApp" : "Adicionar ao WhatsApp (no app)";
+  // o botão nunca fica morto: sempre explica o que falta
+  $("#bPacote").classList.toggle("falta", prontas < MIN_PACOTE);
+  $("#bPacoteTexto").textContent = !nativo ? "Baixar o app para adicionar"
+    : prontas < MIN_PACOTE ? `Adicionar ao WhatsApp · faltam ${MIN_PACOTE - prontas}` : "Adicionar ao WhatsApp";
 }
 
 function abreFig(f) {
@@ -523,25 +526,78 @@ function bandeja(f) {
     }; img.src = f.capa;
   });
 }
+/* Confere a figurinha com as mesmas regras do WhatsApp (StickerPackValidator oficial). */
+async function figurinhaValida(blob) {
+  if (!blob || blob.size > 500 * 1024) return false;
+  if (!window.ImageDecoder) return true;
+  try {
+    const dec = new ImageDecoder({ data: await blob.arrayBuffer(), type: "image/webp" });
+    await dec.tracks.ready;
+    const n = dec.tracks.selectedTrack.frameCount; if (n < 2) return false;
+    let total = 0;
+    for (let i = 0; i < n; i++) {
+      const { image } = await dec.decode({ frameIndex: i });
+      if (image.displayWidth !== S || image.displayHeight !== S) { image.close(); return false; }
+      const ms = (image.duration || 0) / 1000; image.close();
+      if (ms < 8) return false; total += ms;
+    }
+    dec.close();
+    return total <= 10000;
+  } catch (e) { return false; }
+}
+function progressoPacote(texto, p) {
+  $("#gravando").classList.add("aberto");
+  $("#pTexto").textContent = texto; $("#pBarra").style.width = Math.round(p * 100) + "%";
+  const c = $("#cGrav"); c.getContext("2d").clearRect(0, 0, S, S);
+}
+function fimProgresso() { $("#gravando").classList.remove("aberto"); $("#pBarra").style.width = "0"; }
+
 $("#bPacote").onclick = async () => {
-  if (!nativo) { aviso("Para virar coleção no WhatsApp, use o app Android do Zap.aaki.", 3600); return; }
+  if (!nativo) {
+    aviso("No site não dá para criar coleção. Baixando o app Android…", 3600);
+    setTimeout(() => location.href = "zapaaki.apk", 900); return;
+  }
   const { cs, m } = await figsPorColecao();
-  const c = cs.find(x => x.id === colAtual), fs = m.get(colAtual).filter(f => f.webp).slice(-MAX_PACOTE);
-  if (fs.length < MIN_PACOTE) return aviso(`Faltam ${MIN_PACOTE - fs.length} figurinhas.`);
-  const id = "c" + c.id;
-  aviso("Preparando a coleção…", 6000);
-  nativo.limparPacote(id);
-  for (const f of fs) nativo.gravarArquivo(id, `f${f.id}.webp`, await blobParaBase64(f.webp));
-  nativo.gravarArquivo(id, "tray.png", await blobParaBase64(await bandeja(fs[fs.length - 1])));
-  const r = nativo.adicionarPacote(JSON.stringify({
-    id, nome: c.nome.slice(0, 120), versao: String(Date.now()),
-    figurinhas: fs.map(f => ({ arquivo: `f${f.id}.webp`, emojis: ["😂"] }))
-  }));
-  if (r !== "ok") aviso(r === "sem-whatsapp" ? "WhatsApp não encontrado neste celular." : "Não consegui preparar a coleção.");
+  const c = cs.find(x => x.id === colAtual); if (!c) return;
+  let fs = m.get(colAtual).filter(f => f.webp).slice(-MAX_PACOTE);
+  if (fs.length < MIN_PACOTE) {
+    aviso(`O WhatsApp pede no mínimo ${MIN_PACOTE}. Faltam ${MIN_PACOTE - fs.length}: crie mais uma!`, 3600);
+    abreVeu("#veuFonte"); return;
+  }
+  try {
+    progressoPacote("Conferindo as figurinhas…", 0);
+    const boas = [];
+    for (let i = 0; i < fs.length; i++) { if (await figurinhaValida(fs[i].webp)) boas.push(fs[i]); progressoPacote("Conferindo as figurinhas…", (i + 1) / fs.length * 0.3); }
+    if (boas.length < MIN_PACOTE) {
+      fimProgresso();
+      return aviso(`Só ${boas.length} figurinha(s) passaram na regra do WhatsApp. Crie mais ${MIN_PACOTE - boas.length}.`, 4500);
+    }
+    fs = boas;
+    const id = "c" + c.id;
+    if (nativo.limparPacote(id) !== "ok") throw new Error("limpar");
+    for (let i = 0; i < fs.length; i++) {
+      if (nativo.gravarArquivo(id, `f${fs[i].id}.webp`, await blobParaBase64(fs[i].webp)) !== "ok") throw new Error("gravar");
+      progressoPacote(`Preparando a coleção… ${i + 1}/${fs.length}`, 0.3 + (i + 1) / fs.length * 0.65);
+    }
+    if (nativo.gravarArquivo(id, "tray.png", await blobParaBase64(await bandeja(fs[fs.length - 1]))) !== "ok") throw new Error("bandeja");
+    progressoPacote("Abrindo o WhatsApp…", 1);
+    const r = nativo.adicionarPacote(JSON.stringify({
+      id, nome: (c.nome || "Zap.aaki").slice(0, 120), versao: String(Date.now()),
+      figurinhas: fs.map(f => ({ arquivo: `f${f.id}.webp`, emojis: ["😂"] }))
+    }));
+    fimProgresso();
+    if (r === "sem-whatsapp") aviso("Não achei o WhatsApp neste celular. Instale ou atualize o WhatsApp.", 4500);
+    else if (r !== "ok") aviso("Não consegui preparar a coleção. Tente de novo.", 4000);
+  } catch (e) {
+    console.error(e); fimProgresso();
+    aviso("Não consegui preparar a coleção. Tente de novo.", 4000);
+  }
 };
 window.zapResultadoPacote = (estado, msg) => {
-  if (estado === "ok") aviso("Coleção no WhatsApp! 🎉");
-  else if (estado === "erro") aviso("O WhatsApp recusou: " + (msg || "erro desconhecido"), 5000);
+  fimProgresso();
+  if (estado === "ok") aviso("Coleção no WhatsApp! 🎉 Abra as figurinhas lá.", 4000);
+  else if (estado === "erro") aviso("O WhatsApp recusou: " + (msg || "erro desconhecido"), 6000);
+  else aviso("A coleção não foi adicionada. Toque de novo quando quiser.", 3600);
 };
 
 /* ================= editor ================= */
@@ -906,6 +962,8 @@ async function webpDosQuadros(quadros) {
   while (tamanho(fr) > MAX_WEBP && fr.length > 2) {          // passa do limite: junta quadros de 2 em 2
     const nov = []; for (let i = 0; i < fr.length; i += 2) nov.push({ dados: fr[i].dados, dur: fr[i].dur + (fr[i + 1] ? fr[i + 1].dur : 0) }); fr = nov;
   }
+  const total = fr.reduce((s, x) => s + x.dur, 0);
+  if (total > 9800) { const k = 9800 / total; fr.forEach(x => x.dur = Math.max(20, Math.floor(x.dur * k))); }
   const w = montaWebpAnimado(fr);
   if (w.size > MAX_WEBP) throw new Error("grande");
   return w;
