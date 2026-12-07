@@ -1,0 +1,10 @@
+android/build-manual/
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/web/
+android/local.properties
+*.keystore
+*.jks
+*.idsig
+.env

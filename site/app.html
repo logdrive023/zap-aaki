@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Zap.aaki — criar figurinha com som</title>
+<meta name="theme-color" content="#111318">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--tinta:#111318;--papel:#F6F6F1;--linha:#E4E4DA;--suave:#646872;--zap:#C6F432;--rosa:#FF5FA2;--verde:#1FAF55;--raio:20px;
+  --f:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:var(--f);background:var(--papel);color:var(--tinta);-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.tela{display:none;min-height:100%;flex-direction:column;max-width:520px;margin:0 auto}
+.tela.ativa{display:flex}
+
+/* barra de cima */
+.barra{display:flex;align-items:center;gap:12px;padding:14px 16px;padding-top:max(14px,env(safe-area-inset-top));position:sticky;top:0;background:var(--papel);z-index:5}
+.barra h1{font-size:1.25rem;font-weight:800;letter-spacing:-.02em;flex:1}
+.barra h1 b{color:var(--suave);font-weight:700}
+.logo{width:34px;height:34px}
+.voltar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid var(--linha)}
+.voltar svg{width:22px;height:22px}
+
+/* início */
+.conteudo{flex:1;padding:4px 16px 120px}
+.chamada{background:var(--tinta);color:#fff;border-radius:var(--raio);padding:20px;display:flex;gap:16px;align-items:center;margin-bottom:22px;position:relative;overflow:hidden}
+.chamada h2{font-size:1.3rem;line-height:1.15;letter-spacing:-.01em}
+.chamada h2 span{color:var(--zap)}
+.chamada p{color:#B9BCC4;font-size:.9rem;margin-top:6px}
+.chamada .bola{flex:none;width:74px;height:74px;border-radius:50%;border:5px solid #fff;background:conic-gradient(var(--rosa),#FFB347,var(--zap),#7FD6FF,var(--rosa));display:grid;place-items:center;font-size:34px}
+.secao{font-size:.82rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--suave);margin:4px 2px 12px}
+.grade{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.item{aspect-ratio:1;border-radius:18px;background:#fff;border:1px solid var(--linha);position:relative;overflow:hidden;padding:6px}
+.item img{width:100%;height:100%;object-fit:contain;border-radius:12px}
+.item .tocar{position:absolute;right:8px;bottom:8px;width:26px;height:26px;border-radius:50%;background:var(--zap);border:2px solid var(--tinta);display:grid;place-items:center}
+.item .tocar svg{width:12px;height:12px}
+.vazio{text-align:center;padding:40px 20px;color:var(--suave);border:2px dashed var(--linha);border-radius:var(--raio)}
+.vazio div{font-size:48px;margin-bottom:8px}
+.vazio strong{display:block;color:var(--tinta);font-size:1.1rem;margin-bottom:4px}
+
+/* botões */
+.rodape{position:fixed;left:0;right:0;bottom:0;padding:12px 16px;padding-bottom:max(14px,env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--papel) 30%);z-index:6}
+.rodape .dentro{max-width:488px;margin:0 auto;display:flex;gap:10px}
+.btn{flex:1;min-height:56px;border-radius:999px;font-weight:800;font-size:1.05rem;display:flex;align-items:center;justify-content:center;gap:10px;border:2px solid var(--tinta);transition:transform .12s}
+.btn:active{transform:scale(.97)}
+.btn svg{width:22px;height:22px}
+.pri{background:var(--zap);box-shadow:0 4px 0 var(--tinta)}
+.whats{background:var(--verde);color:#fff;border-color:var(--verde)}
+.sec{background:#fff}
+.btn[disabled]{opacity:.5}
+
+/* folha de escolha */
+.veu{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;z-index:20}
+.veu.aberto{display:flex}
+.folha{background:#fff;width:100%;max-width:520px;margin:0 auto;border-radius:24px 24px 0 0;padding:10px 16px 24px;padding-bottom:max(24px,env(safe-area-inset-bottom))}
+.folha .puxador{width:40px;height:5px;border-radius:3px;background:var(--linha);margin:4px auto 14px}
+.folha h3{font-size:1.15rem;margin-bottom:12px}
+.opcao{width:100%;display:flex;align-items:center;gap:14px;padding:14px;border-radius:16px;border:1px solid var(--linha);margin-bottom:10px;text-align:left}
+.opcao span{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:var(--papel)}
+.opcao b{display:block}.opcao small{color:var(--suave)}
+
+/* editor */
+.palco{margin:0 16px;border-radius:var(--raio);padding:14px;background:
+  repeating-conic-gradient(#e9e9e2 0 25%,#fff 0 50%) 0 0/22px 22px;border:1px solid var(--linha);position:relative}
+#previa{width:100%;aspect-ratio:1;display:block;touch-action:none;cursor:grab}
+.ouvir{position:absolute;right:24px;top:24px;height:38px;padding:0 14px;border-radius:999px;background:var(--tinta);color:#fff;font-weight:700;font-size:.85rem;display:flex;align-items:center;gap:6px}
+.dica{text-align:center;color:var(--suave);font-size:.82rem;margin:8px 0 2px}
+.controles{padding:10px 16px 130px;display:flex;flex-direction:column;gap:12px}
+.bloco{background:#fff;border:1px solid var(--linha);border-radius:18px;padding:14px}
+.bloco > label,.bloco .rot{display:flex;justify-content:space-between;font-weight:800;font-size:.92rem;margin-bottom:10px}
+.bloco .rot small{font-weight:600;color:var(--suave)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:42px;padding:0 16px;border-radius:999px;border:1.5px solid var(--linha);font-weight:700;font-size:.92rem;background:#fff}
+.chip.sel{border-color:var(--tinta);background:var(--zap)}
+input[type=range]{width:100%;accent-color:var(--tinta);height:32px}
+input[type=text]{width:100%;min-height:48px;border-radius:14px;border:1.5px solid var(--linha);padding:0 14px;font:inherit;font-size:1rem;font-weight:700;text-transform:uppercase}
+input[type=text]:focus{outline:none;border-color:var(--tinta)}
+.cores{display:flex;gap:10px}
+.cor{width:42px;height:42px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--linha)}
+.cor.sel{box-shadow:0 0 0 3px var(--tinta)}
+.chave{display:flex;align-items:center;justify-content:space-between;font-weight:800}
+.chave small{display:block;font-weight:500;color:var(--suave);font-size:.82rem}
+.alterna{width:56px;height:32px;border-radius:999px;background:var(--linha);position:relative;transition:background .2s;flex:none}
+.alterna::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:transform .2s}
+.alterna.on{background:var(--tinta)}.alterna.on::after{transform:translateX(24px);background:var(--zap)}
+.duas{display:flex;gap:6px;align-items:center}
+.duas input{flex:1}
+
+/* gravando */
+.gravando{position:fixed;inset:0;background:#111318ee;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:30;text-align:center;padding:24px}
+.gravando.aberto{display:flex}
+.gravando canvas{width:min(70vw,280px);aspect-ratio:1}
+.progresso{width:min(70vw,280px);height:10px;border-radius:999px;background:#ffffff22;overflow:hidden}
+.progresso i{display:block;height:100%;width:0;background:var(--zap);transition:width .1s linear}
+
+/* resultado */
+.resultado{flex:1;padding:6px 16px 24px;display:flex;flex-direction:column;gap:14px}
+.vitrine{border-radius:var(--raio);padding:18px;background:#0B141A;display:flex;justify-content:center}
+.vitrine video{width:min(100%,300px);aspect-ratio:1;border-radius:12px}
+.pronto{text-align:center}
+.pronto h2{font-size:1.5rem;letter-spacing:-.02em}
+.pronto p{color:var(--suave);font-size:.92rem;margin-top:4px}
+.acoes{display:flex;flex-direction:column;gap:10px}
+.linha2{display:flex;gap:10px}
+.apagar{color:#C2343A;font-weight:700;padding:10px;margin:0 auto}
+
+.aviso{position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(20px);background:var(--tinta);color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;font-size:.92rem;opacity:0;pointer-events:none;transition:.25s;z-index:40;max-width:90vw;text-align:center}
+.aviso.ver{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+
+<!-- ===== início ===== -->
+<div class="tela ativa" id="tInicio">
+  <header class="barra">
+    <img class="logo" src="icon.svg" alt="">
+    <h1>Zap<b>.aaki</b></h1>
+  </header>
+  <div class="conteudo">
+    <div class="chamada">
+      <div>
+        <h2>Figurinha que <span>fala</span>.</h2>
+        <p>Escolhe um vídeo, corta o pedaço e manda com som no Zap.</p>
+      </div>
+      <div class="bola">😂</div>
+    </div>
+    <div class="secao">Minhas figurinhas</div>
+    <div id="grade" class="grade"></div>
+    <div id="vazio" class="vazio" hidden>
+      <div>🎬</div>
+      <strong>Nenhuma figurinha ainda</strong>
+      Toque em <b>Criar figurinha</b> e faça a primeira com som.
+    </div>
+  </div>
+  <div class="rodape"><div class="dentro">
+    <button class="btn pri" id="bCriar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      Criar figurinha
+    </button>
+  </div></div>
+</div>
+
+<!-- ===== editor ===== -->
+<div class="tela" id="tEditor">
+  <header class="barra">
+    <button class="voltar" data-volta aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
+    <h1>Nova figurinha</h1>
+  </header>
+  <div class="palco">
+    <canvas id="previa" width="512" height="512"></canvas>
+    <button class="ouvir" id="bOuvir">🔇 Ouvir</button>
+  </div>
+  <p class="dica">Arraste para enquadrar</p>
+  <div class="controles">
+    <div class="bloco">
+      <div class="rot">Formato</div>
+      <div class="chips" data-grupo="forma">
+        <button class="chip sel" data-v="bolinha">⬤ Bolinha</button>
+        <button class="chip" data-v="quadrado">▢ Quadrado</button>
+        <button class="chip" data-v="inteiro">▣ Inteiro</button>
+      </div>
+    </div>
+    <div class="bloco">
+      <div class="rot">Trecho <small id="lTrecho">0:00 → 0:05</small></div>
+      <input type="range" id="rInicio" min="0" max="0" step="0.1" value="0" aria-label="Início do trecho">
+      <div class="chips" data-grupo="dur" style="margin-top:8px">
+        <button class="chip" data-v="3">3 s</button>
+        <button class="chip sel" data-v="5">5 s</button>
+        <button class="chip" data-v="8">8 s</button>
+      </div>
+    </div>
+    <div class="bloco">
+      <label for="iTexto">Legenda <small style="font-weight:600;color:var(--suave)">opcional</small></label>
+      <input type="text" id="iTexto" maxlength="40" placeholder="KKKKKK" autocomplete="off">
+    </div>
+    <div class="bloco">
+      <div class="rot">Zoom</div>
+      <div class="duas"><span>−</span><input type="range" id="rZoom" min="1" max="3" step="0.01" value="1" aria-label="Zoom"><span>+</span></div>
+    </div>
+    <div class="bloco">
+      <div class="rot">Fundo <small>combina com a conversa</small></div>
+      <div class="cores" data-grupo="fundo">
+        <button class="cor sel" data-v="#0B141A" style="background:#0B141A" aria-label="Escuro"></button>
+        <button class="cor" data-v="#EFE7DE" style="background:#EFE7DE" aria-label="Claro"></button>
+        <button class="cor" data-v="#C6F432" style="background:#C6F432" aria-label="Verde-limão"></button>
+        <button class="cor" data-v="#FF5FA2" style="background:#FF5FA2" aria-label="Rosa"></button>
+        <button class="cor" data-v="#FFFFFF" style="background:#FFFFFF" aria-label="Branco"></button>
+      </div>
+    </div>
+    <div class="bloco chave">
+      <div>Com som<small>Leva o áudio original do vídeo</small></div>
+      <button class="alterna on" id="bSom" role="switch" aria-checked="true" aria-label="Com som"></button>
+    </div>
+  </div>
+  <div class="rodape"><div class="dentro">
+    <button class="btn pri" id="bGerar">✨ Criar figurinha</button>
+  </div></div>
+</div>
+
+<!-- ===== resultado ===== -->
+<div class="tela" id="tResultado">
+  <header class="barra">
+    <button class="voltar" data-volta aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
+    <h1>Sua figurinha</h1>
+  </header>
+  <div class="resultado">
+    <div class="vitrine"><video id="vFinal" playsinline loop autoplay controls></video></div>
+    <div class="pronto"><h2>Prontinha! 🎉</h2><p>Ela vai como vídeo curto e toca com som na conversa.</p></div>
+    <div class="acoes">
+      <button class="btn whats" id="bWhats">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18a8 8 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20Zm4.4-5.6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8.9c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3Z"/></svg>
+        Mandar no WhatsApp
+      </button>
+      <div class="linha2">
+        <button class="btn sec" id="bCompartilhar">Compartilhar</button>
+        <button class="btn sec" id="bSalvar">Salvar</button>
+      </div>
+      <button class="btn pri" id="bOutra">+ Fazer outra</button>
+      <button class="apagar" id="bApagar">Apagar figurinha</button>
+    </div>
+  </div>
+</div>
+
+<!-- escolher vídeo -->
+<div class="veu" id="veu">
+  <div class="folha">
+    <div class="puxador"></div>
+    <h3>De onde vem o vídeo?</h3>
+    <button class="opcao" id="oGaleria"><span>🖼️</span><div><b>Galeria</b><small>Vídeo salvo ou que te mandaram</small></div></button>
+    <button class="opcao" id="oCamera"><span>🎥</span><div><b>Gravar agora</b><small>Abre a câmera</small></div></button>
+  </div>
+</div>
+<input type="file" id="fGaleria" accept="video/*" hidden>
+<input type="file" id="fCamera" accept="video/*" capture="user" hidden>
+
+<div class="gravando" id="gravando">
+  <canvas id="cGrav" width="512" height="512"></canvas>
+  <div class="progresso"><i id="pBarra"></i></div>
+  <b id="pTexto">Montando sua figurinha…</b>
+</div>
+
+<div class="aviso" id="aviso"></div>
+
+<script>
+"use strict";
+const S = 512;
+const $ = s => document.querySelector(s);
+const nativo = window.ZapNative || null;
+
+/* ---------- estado ---------- */
+const st = { forma: "bolinha", fundo: "#0B141A", zoom: 1, px: 0, py: 0, inicio: 0, dur: 5, texto: "", som: true };
+const video = document.createElement("video");
+video.playsInline = true; video.preload = "auto"; video.muted = true; video.loop = false;
+let urlAtual = null, rodandoPrevia = false, figAtual = null;
+let ac = null, monitor = null, dest = null;
+
+function ligaAudio() {
+  if (ac) return ac.resume();
+  const AC = window.AudioContext || window.webkitAudioContext;
+  ac = new AC();
+  const src = ac.createMediaElementSource(video);
+  monitor = ac.createGain(); monitor.gain.value = 0;
+  dest = ac.createMediaStreamDestination();
+  src.connect(monitor).connect(ac.destination);
+  src.connect(dest);
+  return ac.resume();
+}
+
+/* ---------- navegação ---------- */
+function vaiPara(id) {
+  document.querySelectorAll(".tela").forEach(t => t.classList.toggle("ativa", t.id === id));
+  window.scrollTo(0, 0);
+  rodandoPrevia = id === "tEditor";
+  if (rodandoPrevia) laçoPrevia(); else video.pause();
+  if (id !== "tResultado") $("#vFinal").pause();
+  if (id === "tInicio") mostraGrade();
+}
+document.querySelectorAll("[data-volta]").forEach(b => b.onclick = () => vaiPara("tInicio"));
+
+function aviso(t) {
+  const a = $("#aviso"); a.textContent = t; a.classList.add("ver");
+  clearTimeout(aviso.t); aviso.t = setTimeout(() => a.classList.remove("ver"), 2600);
+}
+
+/* ---------- banco local (IndexedDB) ---------- */
+const db = new Promise((ok, erro) => {
+  const r = indexedDB.open("zapaaki", 1);
+  r.onupgradeneeded = () => r.result.createObjectStore("figs", { keyPath: "id" });
+  r.onsuccess = () => ok(r.result); r.onerror = () => erro(r.error);
+});
+async function tx(modo, fn) {
+  const d = await db;
+  return new Promise((ok, erro) => {
+    const t = d.transaction("figs", modo), s = t.objectStore("figs");
+    const r = fn(s); t.oncomplete = () => ok(r && r.result); t.onerror = () => erro(t.error);
+  });
+}
+const listar = () => tx("readonly", s => s.getAll());
+const guardar = f => tx("readwrite", s => s.put(f));
+const apagar = id => tx("readwrite", s => s.delete(id));
+
+async function mostraGrade() {
+  let figs = [];
+  try { figs = (await listar()) || []; } catch (e) {}
+  figs.sort((a, b) => b.id - a.id);
+  const g = $("#grade"); g.innerHTML = "";
+  $("#vazio").hidden = figs.length > 0;
+  for (const f of figs) {
+    const b = document.createElement("button");
+    b.className = "item"; b.setAttribute("aria-label", "Abrir figurinha");
+    b.innerHTML = `<img alt="" src="${f.capa}"><span class="tocar"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></span>`;
+    b.onclick = () => abreResultado(f);
+    g.appendChild(b);
+  }
+}
+
+/* ---------- escolher vídeo ---------- */
+$("#bCriar").onclick = () => $("#veu").classList.add("aberto");
+$("#veu").onclick = e => { if (e.target.id === "veu") $("#veu").classList.remove("aberto"); };
+$("#oGaleria").onclick = () => { $("#veu").classList.remove("aberto"); $("#fGaleria").click(); };
+$("#oCamera").onclick = () => { $("#veu").classList.remove("aberto"); $("#fCamera").click(); };
+for (const id of ["#fGaleria", "#fCamera"]) {
+  $(id).onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) carregar(f); };
+}
+
+async function carregar(arquivo) {
+  if (urlAtual) URL.revokeObjectURL(urlAtual);
+  urlAtual = URL.createObjectURL(arquivo);
+  video.src = urlAtual;
+  try {
+    await new Promise((ok, erro) => { video.onloadedmetadata = ok; video.onerror = () => erro(new Error("vídeo")); });
+    if (!isFinite(video.duration)) { // webm sem duração no cabeçalho
+      video.currentTime = 1e7;
+      await new Promise(ok => video.ondurationchange = () => isFinite(video.duration) && ok());
+      video.currentTime = 0;
+    }
+  } catch (e) { aviso("Não consegui abrir esse vídeo. Tenta outro?"); return; }
+  Object.assign(st, { zoom: 1, px: 0, py: 0, inicio: 0 });
+  $("#rZoom").value = 1;
+  ajustaTrecho();
+  video.muted = true; $("#bOuvir").textContent = "🔇 Ouvir";
+  if (monitor) monitor.gain.value = 0;
+  vaiPara("tEditor");
+  video.currentTime = 0;
+  video.play().catch(() => {});
+}
+window.zapCarregar = carregar; // usado nos testes
+
+/* ---------- controles ---------- */
+document.querySelectorAll("[data-grupo]").forEach(grupo => {
+  grupo.addEventListener("click", e => {
+    const b = e.target.closest("[data-v]"); if (!b) return;
+    grupo.querySelectorAll("[data-v]").forEach(x => x.classList.toggle("sel", x === b));
+    const k = grupo.dataset.grupo, v = b.dataset.v;
+    st[k] = k === "dur" ? Number(v) : v;
+    if (k === "dur") ajustaTrecho();
+  });
+});
+$("#iTexto").oninput = e => st.texto = e.target.value.toUpperCase();
+$("#rZoom").oninput = e => st.zoom = Number(e.target.value);
+$("#rInicio").oninput = e => { st.inicio = Number(e.target.value); video.currentTime = st.inicio; rotuloTrecho(); };
+$("#bSom").onclick = e => {
+  st.som = !st.som; e.currentTarget.classList.toggle("on", st.som);
+  e.currentTarget.setAttribute("aria-checked", st.som);
+};
+$("#bOuvir").onclick = async () => {
+  await ligaAudio();
+  const ouvindo = monitor.gain.value > 0;
+  monitor.gain.value = ouvindo ? 0 : 1;
+  video.muted = ouvindo;
+  $("#bOuvir").textContent = ouvindo ? "🔇 Ouvir" : "🔊 Ouvindo";
+  video.play().catch(() => {});
+};
+
+const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+function ajustaTrecho() {
+  const max = Math.max(0, (video.duration || 0) - st.dur);
+  const r = $("#rInicio"); r.max = max.toFixed(1); r.disabled = max <= 0;
+  if (st.inicio > max) { st.inicio = max; r.value = max; }
+  rotuloTrecho();
+}
+function rotuloTrecho() {
+  const fim = Math.min(st.inicio + st.dur, video.duration || st.dur);
+  $("#lTrecho").textContent = `${mmss(st.inicio)} → ${mmss(fim)}`;
+}
+
+/* arrastar para enquadrar */
+const previa = $("#previa"), pctx = previa.getContext("2d");
+let arrasto = null;
+previa.addEventListener("pointerdown", e => { arrasto = { x: e.clientX, y: e.clientY, px: st.px, py: st.py }; previa.setPointerCapture(e.pointerId); });
+previa.addEventListener("pointermove", e => {
+  if (!arrasto) return;
+  const k = S / previa.clientWidth;
+  st.px = arrasto.px + (e.clientX - arrasto.x) * k;
+  st.py = arrasto.py + (e.clientY - arrasto.y) * k;
+});
+previa.addEventListener("pointerup", () => arrasto = null);
+previa.addEventListener("pointercancel", () => arrasto = null);
+previa.addEventListener("wheel", e => {
+  e.preventDefault();
+  st.zoom = Math.min(3, Math.max(1, st.zoom - e.deltaY * 0.002)); $("#rZoom").value = st.zoom;
+}, { passive: false });
+
+/* ---------- desenho da figurinha ---------- */
+function caminho(ctx, x, w) {
+  ctx.beginPath();
+  if (st.forma === "bolinha") ctx.arc(x + w / 2, x + w / 2, w / 2, 0, Math.PI * 2);
+  else if (st.forma === "quadrado") {
+    const r = w * 0.17;
+    ctx.moveTo(x + r, x); ctx.arcTo(x + w, x, x + w, x + w, r); ctx.arcTo(x + w, x + w, x, x + w, r);
+    ctx.arcTo(x, x + w, x, x, r); ctx.arcTo(x, x, x + w, x, r); ctx.closePath();
+  } else ctx.rect(x, x, w, w);
+}
+function linhasDaLegenda(ctx, txt) {
+  let tam = 72, linhas = [txt];
+  const cabe = (l, t) => { ctx.font = `900 ${t}px Impact, "Arial Black", system-ui, sans-serif`; return l.every(x => ctx.measureText(x).width <= S - 70); };
+  while (tam > 44 && !cabe(linhas, tam)) tam -= 4;
+  if (!cabe(linhas, tam) && txt.includes(" ")) {
+    const p = txt.split(" "), meio = Math.ceil(p.length / 2);
+    linhas = [p.slice(0, meio).join(" "), p.slice(meio).join(" ")];
+    tam = 64; while (tam > 28 && !cabe(linhas, tam)) tam -= 4;
+  }
+  while (tam > 20 && !cabe(linhas, tam)) tam -= 2;
+  return { linhas, tam };
+}
+function desenha(ctx) {
+  const vw = video.videoWidth, vh = video.videoHeight;
+  ctx.fillStyle = st.fundo; ctx.fillRect(0, 0, S, S);
+  const temBorda = st.forma !== "inteiro";
+  const m = temBorda ? 12 : 0, borda = temBorda ? 14 : 0;
+  const area = S - 2 * m, inner = area - 2 * borda, o = m + borda;
+  ctx.save();
+  if (temBorda) {
+    ctx.shadowColor = "rgba(0,0,0,.25)"; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3;
+    caminho(ctx, m, area); ctx.fillStyle = "#fff"; ctx.fill();
+    ctx.shadowColor = "transparent";
+  }
+  caminho(ctx, o, inner); ctx.clip();
+  ctx.fillStyle = "#222"; ctx.fillRect(o, o, inner, inner);
+  if (vw) {
+    const esc = Math.max(inner / vw, inner / vh) * st.zoom, dw = vw * esc, dh = vh * esc;
+    const mx = (dw - inner) / 2, my = (dh - inner) / 2;
+    st.px = Math.max(-mx, Math.min(mx, st.px)); st.py = Math.max(-my, Math.min(my, st.py));
+    ctx.drawImage(video, o + (inner - dw) / 2 + st.px, o + (inner - dh) / 2 + st.py, dw, dh);
+  }
+  ctx.restore();
+  const txt = st.texto.trim();
+  if (txt) {
+    const { linhas, tam } = linhasDaLegenda(ctx, txt);
+    ctx.font = `900 ${tam}px Impact, "Arial Black", system-ui, sans-serif`;
+    ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; ctx.lineJoin = "round";
+    ctx.lineWidth = Math.max(6, tam * 0.16); ctx.strokeStyle = "#111318"; ctx.fillStyle = "#fff";
+    const base = S - (st.forma === "bolinha" ? 84 : 54);
+    linhas.forEach((l, i) => {
+      const y = base - (linhas.length - 1 - i) * tam * 1.02;
+      ctx.strokeText(l, S / 2, y); ctx.fillText(l, S / 2, y);
+    });
+  }
+}
+function laçoPrevia() {
+  if (!rodandoPrevia) return;
+  if (!video.paused && (video.currentTime >= st.inicio + st.dur || video.currentTime < st.inicio - 0.3 || video.ended)) {
+    video.currentTime = st.inicio;
+  }
+  if (video.ended) { video.currentTime = st.inicio; video.play().catch(() => {}); }
+  desenha(pctx);
+  requestAnimationFrame(laçoPrevia);
+}
+
+/* ---------- gravar ---------- */
+function escolheFormato() {
+  const opcoes = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4;codecs=avc1,mp4a.40.2", "video/mp4",
+    "video/webm;codecs=vp8,opus", "video/webm"];
+  return opcoes.find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || "";
+}
+const vaiAte = t => new Promise(ok => {
+  if (Math.abs(video.currentTime - t) < 0.01 && video.readyState >= 2) return ok();
+  video.onseeked = () => { video.onseeked = null; ok(); }; video.currentTime = t;
+});
+
+$("#bGerar").onclick = async () => {
+  if (!video.videoWidth) return aviso("Escolha um vídeo primeiro.");
+  const formato = escolheFormato();
+  if (!formato) return aviso("Este aparelho não consegue gravar vídeo aqui. Atualize o navegador.");
+  try { await ligaAudio(); } catch (e) {}
+  rodandoPrevia = false; video.pause();
+  const tela = $("#gravando"); tela.classList.add("aberto");
+  const c = $("#cGrav"), ctx = c.getContext("2d");
+  try {
+    await vaiAte(st.inicio); desenha(ctx);
+    const capa = c.toDataURL("image/webp", 0.8);
+    const faixas = [...c.captureStream(30).getVideoTracks()];
+    if (st.som && dest) faixas.push(...dest.stream.getAudioTracks());
+    const rec = new MediaRecorder(new MediaStream(faixas), { mimeType: formato, videoBitsPerSecond: 1600000, audioBitsPerSecond: 128000 });
+    const partes = []; rec.ondataavailable = e => e.data.size && partes.push(e.data);
+    const parou = new Promise(ok => rec.onstop = ok);
+    video.muted = !st.som; if (monitor) monitor.gain.value = st.som ? 1 : 0;
+    const fim = Math.min(st.inicio + st.dur, video.duration);
+    rec.start(200);
+    await video.play();
+    await new Promise(ok => {
+      const passo = () => {
+        desenha(ctx);
+        const p = Math.min(1, (video.currentTime - st.inicio) / (fim - st.inicio));
+        $("#pBarra").style.width = (p * 100) + "%";
+        $("#pTexto").textContent = `Gravando… ${Math.max(0, Math.ceil(fim - video.currentTime))} s`;
+        if (video.currentTime >= fim || video.ended) return ok();
+        requestAnimationFrame(passo);
+      };
+      requestAnimationFrame(passo);
+    });
+    video.pause(); rec.stop(); await parou;
+    if (monitor) monitor.gain.value = 0; video.muted = true;
+    $("#bOuvir").textContent = "🔇 Ouvir";
+    const tipo = formato.split(";")[0];
+    const fig = { id: Date.now(), blob: new Blob(partes, { type: tipo }), tipo, capa };
+    try { await guardar(fig); } catch (e) {}
+    tela.classList.remove("aberto"); $("#pBarra").style.width = "0";
+    abreResultado(fig);
+  } catch (e) {
+    console.error(e);
+    tela.classList.remove("aberto");
+    aviso("Deu ruim ao gravar. Tenta de novo?");
+    vaiPara("tEditor");
+  }
+};
+
+/* ---------- resultado ---------- */
+let urlFinal = null;
+function abreResultado(fig) {
+  figAtual = fig;
+  if (urlFinal) URL.revokeObjectURL(urlFinal);
+  urlFinal = URL.createObjectURL(fig.blob);
+  const v = $("#vFinal"); v.src = urlFinal;
+  vaiPara("tResultado");
+  v.play().catch(() => {});
+}
+const extensao = t => t.includes("mp4") ? ".mp4" : ".webm";
+const nomeDo = f => `zapaaki-${f.id}${extensao(f.tipo)}`;
+const paraBase64 = blob => new Promise(ok => {
+  const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.readAsDataURL(blob);
+});
+
+async function enviar(paraWhats) {
+  const f = figAtual; if (!f) return;
+  if (nativo) { nativo.share(await paraBase64(f.blob), f.tipo, nomeDo(f), paraWhats); return; }
+  const arq = new File([f.blob], nomeDo(f), { type: f.tipo });
+  if (navigator.canShare && navigator.canShare({ files: [arq] })) {
+    try { await navigator.share({ files: [arq] }); } catch (e) {}
+  } else { baixar(f); aviso("Salvei o vídeo. Agora é só mandar no WhatsApp."); }
+}
+function baixar(f) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(f.blob); a.download = nomeDo(f);
+  document.body.appendChild(a); a.click(); a.remove();
+}
+$("#bWhats").onclick = () => enviar(true);
+$("#bCompartilhar").onclick = () => enviar(false);
+$("#bSalvar").onclick = async () => {
+  const f = figAtual; if (!f) return;
+  if (nativo) {
+    const r = nativo.save(await paraBase64(f.blob), f.tipo, nomeDo(f));
+    aviso(r === "ok" ? "Salvo na galeria, em Zap.aaki 📁" : "Não consegui salvar. Use Compartilhar.");
+  } else { baixar(f); aviso("Baixando o vídeo…"); }
+};
+$("#bOutra").onclick = () => $("#veu").classList.add("aberto");
+$("#bApagar").onclick = async () => {
+  if (!figAtual || !confirm("Apagar esta figurinha do app?")) return;
+  await apagar(figAtual.id); aviso("Figurinha apagada."); vaiPara("tInicio");
+};
+
+/* voltar do Android */
+window.zapVoltar = () => {
+  if ($("#veu").classList.contains("aberto")) { $("#veu").classList.remove("aberto"); return true; }
+  if (!$("#tInicio").classList.contains("ativa")) { vaiPara("tInicio"); return true; }
+  return false;
+};
+
+mostraGrade();
+</script>
+</body>
+</html>
